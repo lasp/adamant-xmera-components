@@ -18,7 +18,7 @@ private
    -- integration is sound, and that the stand-in frame serves before a burn frame
    -- is set.
    overriding procedure Test (Self : in out Instance);
-   -- Ensure a newly set delta-V and preferred direction reach the reference on the
+   -- Ensure a newly set delta-V and secondary direction reach the reference on the
    -- next tick.
    overriding procedure Test_Burn_Frame_Update (Self : in out Instance);
    -- Ensure a staged burn frame the algorithm would reject is refused at validation

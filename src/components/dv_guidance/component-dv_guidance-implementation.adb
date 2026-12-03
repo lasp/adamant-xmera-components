@@ -12,12 +12,12 @@ package body Component.Dv_Guidance.Implementation is
    -- validation all marshal the same two parameters, so it is assembled in one place.
    type Frame_Config is record
       Requested_Dv_N : Packed_F32x3_Record.C.U_C;
-      R_Hat_Pref_N : Packed_F32x3_Record.C.U_C;
+      Secondary_Direction_N : Packed_F32x3_Record.C.U_C;
    end record;
 
-   function To_Frame_Config (Requested_Dv_N : in Packed_F32x3.U; R_Hat_Pref_N : in Packed_F32x3.U) return Frame_Config is
+   function To_Frame_Config (Requested_Dv_N : in Packed_F32x3.U; Secondary_Direction_N : in Packed_F32x3.U) return Frame_Config is
       ((Requested_Dv_N => (Value => Packed_F32x3.C.To_C (Requested_Dv_N)),
-        R_Hat_Pref_N => (Value => Packed_F32x3.C.To_C (R_Hat_Pref_N))));
+        Secondary_Direction_N => (Value => Packed_F32x3.C.To_C (Secondary_Direction_N))));
 
    --------------------------------------------------
    -- Subprogram for implementation init method:
@@ -25,12 +25,12 @@ package body Component.Dv_Guidance.Implementation is
    -- Initializes the delta-V guidance algorithm with the default parameter values, a
    -- stand-in burn frame which the first burn command replaces.
    overriding procedure Init (Self : in out Instance) is
-      Cfg : constant Frame_Config := To_Frame_Config (Self.Requested_Dv_N, Self.R_Hat_Pref_N);
+      Cfg : constant Frame_Config := To_Frame_Config (Self.Requested_Dv_N, Self.Secondary_Direction_N);
    begin
       -- Create throws on an invalid configuration, so the parameter defaults must form a
       -- valid frame. The generated Assert_Valid_Parameter_Defaults checks them at startup
       -- and in unit test set up.
-      Self.Alg := Create (Requested_Dv_N => Cfg.Requested_Dv_N, R_Hat_Pref_N => Cfg.R_Hat_Pref_N);
+      Self.Alg := Create (Requested_Dv_N => Cfg.Requested_Dv_N, Secondary_Direction_N => Cfg.Secondary_Direction_N);
    end Init;
 
    not overriding procedure Destroy (Self : in out Instance) is
@@ -77,11 +77,11 @@ package body Component.Dv_Guidance.Implementation is
    -- This procedure is called when the parameters of a component have been updated. In this
    -- case we push the burn frame into the C algorithm so subsequent updates return it.
    overriding procedure Update_Parameters_Action (Self : in out Instance) is
-      Cfg : constant Frame_Config := To_Frame_Config (Self.Requested_Dv_N, Self.R_Hat_Pref_N);
+      Cfg : constant Frame_Config := To_Frame_Config (Self.Requested_Dv_N, Self.Secondary_Direction_N);
    begin
       -- The values were checked by Validate_Parameters at staging, so Set_Config will
       -- not reject them.
-      Set_Config (Self.Alg, Requested_Dv_N => Cfg.Requested_Dv_N, R_Hat_Pref_N => Cfg.R_Hat_Pref_N);
+      Set_Config (Self.Alg, Requested_Dv_N => Cfg.Requested_Dv_N, Secondary_Direction_N => Cfg.Secondary_Direction_N);
    end Update_Parameters_Action;
 
    -- Validate a staged burn frame before it is applied by asking the algorithm's own
@@ -91,15 +91,15 @@ package body Component.Dv_Guidance.Implementation is
    overriding function Validate_Parameters (
       Self : in out Instance;
       Requested_Dv_N : in Packed_F32x3.U;
-      R_Hat_Pref_N : in Packed_F32x3.U
+      Secondary_Direction_N : in Packed_F32x3.U
    ) return Parameter_Validation_Status.E is
       Ignore : Instance renames Self;
       -- Filled in below, inside the handled part of the function, so that a conversion
       -- that raises is caught here.
       Cfg : Frame_Config;
    begin
-      Cfg := To_Frame_Config (Requested_Dv_N, R_Hat_Pref_N);
-      if Validate_Config (Requested_Dv_N => Cfg.Requested_Dv_N, R_Hat_Pref_N => Cfg.R_Hat_Pref_N) then
+      Cfg := To_Frame_Config (Requested_Dv_N, Secondary_Direction_N);
+      if Validate_Config (Requested_Dv_N => Cfg.Requested_Dv_N, Secondary_Direction_N => Cfg.Secondary_Direction_N) then
          return Parameter_Validation_Status.Valid;
       else
          return Parameter_Validation_Status.Invalid;
