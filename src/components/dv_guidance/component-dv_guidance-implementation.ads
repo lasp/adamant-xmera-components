@@ -10,8 +10,8 @@ with Packed_F32x3;
 with Dv_Guidance_Algorithm_C; use Dv_Guidance_Algorithm_C;
 
 -- Delta-V guidance. Produces the inertially fixed attitude reference for a
--- delta-V burn. The burn frame has its third axis along the requested delta-V and
--- its second axis as close as possible to a preferred direction. Both are
+-- delta-V burn. The burn frame has its first axis along the requested delta-V and
+-- its second axis as close as possible to a secondary direction. Both are
 -- parameters, set by the state manager when a burn is commanded, so the reference
 -- attitude is a constant between burn commands and the reference rate and
 -- acceleration are zero. The algorithm validates the frame before it is applied.
@@ -92,7 +92,7 @@ private
    overriding function Validate_Parameters (
       Self : in out Instance;
       Requested_Dv_N : in Packed_F32x3.U;
-      R_Hat_Pref_N : in Packed_F32x3.U
+      Secondary_Direction_N : in Packed_F32x3.U
    ) return Parameter_Validation_Status.E;
 
 end Component.Dv_Guidance.Implementation;
