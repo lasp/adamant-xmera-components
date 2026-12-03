@@ -9,11 +9,10 @@ with Att_Ref_Tick;
 with Parameter_Update;
 with Mrp_Rotation_Algorithm_C; use Mrp_Rotation_Algorithm_C;
 
--- MRP rotation attitude guidance. Applies a fixed body correction, a pointing
--- offset, and a constant rate rotation to an input attitude reference frame,
--- advancing the rotation by one control period each tick, and returns the
--- resulting reference attitude, rate, and acceleration. Wraps the
--- MrpRotationAlgorithm C++ algorithm via its C shim.
+-- MRP rotation attitude guidance. Applies a pointing offset and a constant rate
+-- rotation to an input attitude reference frame, advancing the rotation by one
+-- control period each tick, and returns the resulting reference attitude, rate,
+-- and acceleration. Wraps the MrpRotationAlgorithm C++ algorithm via its C shim.
 package Component.Mrp_Rotation.Implementation is
 
    -- The component class instance record:
@@ -102,8 +101,7 @@ private
    -- no connector invocations.
    overriding function Validate_Parameters (
       Self : in out Instance;
-      Sigma_Rcr0 : in Packed_F32x3.U;
-      Sigma_Rprc : in Packed_F32x3.U;
+      Sigma_Rpr0 : in Packed_F32x3.U;
       Spin_Axis_Rp : in Packed_F32x3.U;
       Spin_Rate : in Packed_F32.U
    ) return Parameter_Validation_Status.E;
