@@ -144,12 +144,14 @@ package body Mrp_Rotation_Tests.Implementation is
       end loop;
    end Test;
 
-   -- The algorithm requires a finite pointing offset and spin rate, and a finite spin
-   -- axis of unit length. Validation is the only guard keeping a rejected value out of
-   -- the throwing Set_Config, so exercise it directly.
+   -- The algorithm requires a finite pointing offset, spin rate, and spin axis, and a
+   -- spin axis of unit length when the spin rate is not zero. Validation is the only
+   -- guard keeping a rejected value out of the throwing Set_Config, so exercise it
+   -- directly.
    overriding procedure Test_Invalid_Parameter (Self : in out Instance) is
       T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
       Params : Mrp_Rotation_Parameters.Instance;
+      type Axis_List is array (Positive range <>) of Packed_F32x3.T;
 
       -- Stage a known-good set, so each rejection below is caused by the single
       -- perturbed value rather than by leftover staging state.
@@ -173,10 +175,35 @@ package body Mrp_Rotation_Tests.Implementation is
       Stage_Valid_Configuration;
       Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Success);
 
-      -- A spin axis that is zero, or not within 1e-3 of unit length, is rejected:
+      -- With a spin rate that is not zero, a spin axis that is zero, or not within
+      -- 1e-3 of unit length, is rejected:
       Expect_Spin_Axis_Rejection ([0.0, 0.0, 0.0]);
       Expect_Spin_Axis_Rejection ([0.998, 0.0, 0.0]);
       Expect_Spin_Axis_Rejection ([0.0, 1.002, 0.0]);
+
+      -- With a zero spin rate the spin axis is not used, so the same axes are
+      -- accepted:
+      for Axis of Axis_List'([[0.0, 0.0, 0.0], [0.998, 0.0, 0.0], [0.0, 1.002, 0.0]]) loop
+         Stage_Valid_Configuration;
+         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Spin_Rate ((Value => 0.0))), Success);
+         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Spin_Axis_Rp (Axis)), Success);
+         Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Success);
+      end loop;
+
+      -- A non-finite spin axis is rejected also with a zero spin rate:
+      Stage_Valid_Configuration;
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Spin_Rate ((Value => 0.0))), Success);
+      declare
+         Par : Parameter.T := Params.Spin_Axis_Rp (Spin_Axis);
+      begin
+         -- Overwrite the first of the three big-endian floats with +infinity.
+         Par.Buffer (Par.Buffer'First .. Par.Buffer'First + 3) := [16#7F#, 16#80#, 16#00#, 16#00#];
+         -- TODO: Temporary workaround. Remove this condition once the Linux unit
+         -- tests use a compiler with the fix, see Non_Finite_Staging.
+         if Non_Finite_Staging.Is_Rejected then
+            Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Par), Validation_Error);
+         end if;
+      end;
 
       -- A spin axis within the tolerance is accepted; the algorithm normalizes it:
       Stage_Valid_Configuration;
@@ -279,5 +306,23 @@ package body Mrp_Rotation_Tests.Implementation is
          Send_Tick_And_Check (Self, Expected (I));
       end loop;
    end Test_Spin_Axis_And_Rate;
+
+   -- With a zero spin rate the spin axis is not used and can be zero. The rotation
+   -- stays at identity, so every tick returns the base reference with only the
+   -- pointing offset applied, [RN] = [RpR0][R0N], and the base rate and acceleration.
+   overriding procedure Test_Zero_Spin_Rate (Self : in out Instance) is
+      T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
+      Expected_Offset_Only : constant Att_Ref.T := (
+         Sigma_Rn => [-0.0566343042, -0.9469255663, -0.2851132686],
+         Omega_Rn_N => Base_Reference.Omega_Rn_N,
+         Domega_Rn_N => Base_Reference.Domega_Rn_N
+      );
+   begin
+      Apply_Configuration (Self, Spin_Axis_Rp => [0.0, 0.0, 0.0], Spin_Rate_Rp => 0.0);
+      T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      for I in 1 .. 3 loop
+         Send_Tick_And_Check (Self, Expected_Offset_Only);
+      end loop;
+   end Test_Zero_Spin_Rate;
 
 end Mrp_Rotation_Tests.Implementation;

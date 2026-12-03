@@ -17,8 +17,10 @@ package Mrp_Rotation_Algorithm_C is
    --* @brief Report whether a configuration would be accepted by Create/Set_Config.
    --* @param Sigma_Rpr0     [-]     Pointing offset, the frame Rp relative to the input reference R0;
    --*                               must be finite.
-   --* @param Spin_Axis_Rp   [-]     Spin axis of R relative to Rp in Rp axes; must be finite and
-   --*                               within 1e-3 of unit length. It is normalized when configured.
+   --* @param Spin_Axis_Rp   [-]     Spin axis of R relative to Rp in Rp axes; must be finite. When the
+   --*                               spin rate is not zero, it must also be within 1e-3 of unit length,
+   --*                               and it is normalized when configured. When the spin rate is zero,
+   --*                               a zero axis is stored.
    --* @param Spin_Rate      [rad/s] Signed spin rate of R relative to Rp about the spin axis; must be
    --*                               finite.
    --* @param Control_Period [s]     Forward Euler integration step used every update; must be finite

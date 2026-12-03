@@ -6,9 +6,9 @@ parameters:
     type: Packed_F32x3.T
     default: "[0.0, 0.0, 0.0]"
   - name: Spin_Axis_Rp
-    description: "[-] Spin axis of the output frame R relative to Rp in Rp frame components. Must be finite and within 1.0E-3 of unit length. It is normalized when applied."
+    description: "[-] Spin axis of the output frame R relative to Rp in Rp frame components. Must be finite. When the spin rate is not zero, it must also be within 1.0E-3 of unit length, and it is normalized when applied. When the spin rate is zero, it is not used and can be zero."
     type: Packed_F32x3.T
-    default: "[1.0, 0.0, 0.0]"
+    default: "[0.0, 0.0, 0.0]"
   - name: Spin_Rate
     description: "[rad/s] Signed constant spin rate of the output frame R relative to Rp about the spin axis. The rotation is integrated from identity. Must be finite. Zero gives no rotation."
     type: Packed_F32.T

@@ -27,6 +27,9 @@ private
    -- Ensure the spin is the signed rate about the spin axis by checking that a
    -- reversed axis with a negated rate gives the reference rotation.
    overriding procedure Test_Spin_Axis_And_Rate (Self : in out Instance);
+   -- Ensure a zero spin rate with a zero spin axis is accepted and returns the base
+   -- reference with only the pointing offset applied.
+   overriding procedure Test_Zero_Spin_Rate (Self : in out Instance);
 
    -- Test data and state:
    type Instance is new Mrp_Rotation_Tests.Base_Instance with record
