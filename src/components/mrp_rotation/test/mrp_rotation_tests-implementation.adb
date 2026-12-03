@@ -19,10 +19,9 @@ package body Mrp_Rotation_Tests.Implementation is
 
    -- Rotation configuration and base reference frame from the Python reference test
    -- (_tests/test_mrpRotation.py).
-   Body_Correction : constant Packed_F32x3.T := [0.3, 0.5, 0.0];
-   Pointing_Offset : constant Packed_F32x3.T := [0.0, 0.0, 0.05];
+   Pointing_Offset : constant Packed_F32x3.T := [0.3, 0.5, 0.05];
    -- The pointing offset the reference test reconfigures to:
-   New_Pointing_Offset : constant Packed_F32x3.T := [0.04, -0.02, 0.0];
+   New_Pointing_Offset : constant Packed_F32x3.T := [0.34, 0.48, 0.05];
    -- 0.1 degrees per second about the first Rp axis.
    Spin_Axis : constant Packed_F32x3.T := [1.0, 0.0, 0.0];
    Spin_Rate : constant Short_Float := 0.00174532925;
@@ -35,24 +34,24 @@ package body Mrp_Rotation_Tests.Implementation is
    );
 
    -- Expected reference frames, computed independently with the forward Euler MRP
-   -- integration and frame composition [RN] = [RRp][RpRc][RcR0][R0N] of the
-   -- reference model. The rotation starts at identity and its axis is fixed in the
-   -- body, so the rates are the same on every tick.
+   -- integration and frame composition [RN] = [RRp][RpR0][R0N] of the reference
+   -- model. The rotation starts at identity and its axis is fixed in Rp, so the
+   -- rates are the same on every tick.
    --
    -- The first four ticks with the configured pointing offset:
    Expected : constant array (1 .. 4) of Att_Ref.T := [
-      (Sigma_Rn => [0.1271924180, 0.9562164045, 0.2327778772],
-       Omega_Rn_N => [0.0983122227, 0.0004374178, 0.0000790414],
-       Domega_Rn_N => [0.0, -0.0000079041, 0.0000437418]),
-      (Sigma_Rn => [0.1272028006, 0.9563709595, 0.2323735235],
-       Omega_Rn_N => [0.0983122227, 0.0004374178, 0.0000790414],
-       Domega_Rn_N => [0.0, -0.0000079041, 0.0000437418]),
-      (Sigma_Rn => [0.1272131602, 0.9565253509, 0.2319690809],
-       Omega_Rn_N => [0.0983122227, 0.0004374178, 0.0000790414],
-       Domega_Rn_N => [0.0, -0.0000079041, 0.0000437418]),
-      (Sigma_Rn => [0.1272234970, 0.9566795788, 0.2315645497],
-       Omega_Rn_N => [0.0983122227, 0.0004374178, 0.0000790414],
-       Domega_Rn_N => [0.0, -0.0000079041, 0.0000437418])
+      (Sigma_Rn => [-0.0566287903, -0.9470264789, -0.2846930324],
+       Omega_Rn_N => [0.0982663962, 0.0001812234, 0.0000891643],
+       Domega_Rn_N => [0.0, -0.0000089164, 0.0000181223]),
+      (Sigma_Rn => [-0.0566232661, -0.9471272078, -0.2842727632],
+       Omega_Rn_N => [0.0982663962, 0.0001812234, 0.0000891643],
+       Domega_Rn_N => [0.0, -0.0000089164, 0.0000181223]),
+      (Sigma_Rn => [-0.0566177314, -0.9472277531, -0.2838524612],
+       Omega_Rn_N => [0.0982663962, 0.0001812234, 0.0000891643],
+       Domega_Rn_N => [0.0, -0.0000089164, 0.0000181223]),
+      (Sigma_Rn => [-0.0566121863, -0.9473281148, -0.2834321265],
+       Omega_Rn_N => [0.0982663962, 0.0001812234, 0.0000891643],
+       Domega_Rn_N => [0.0, -0.0000089164, 0.0000181223])
    ];
 
    -- The reference model integrates in double precision. The rates are computed from
@@ -64,20 +63,18 @@ package body Mrp_Rotation_Tests.Implementation is
    -------------------------------------------------------------------------
 
    -- Stage and update the rotation configuration. It stays pending until the next
-   -- reset applies it. The body correction is the same in every case, and the
-   -- pointing offset, spin axis, and spin rate are the reference ones unless a case
-   -- sets others.
+   -- reset applies it. The pointing offset, spin axis, and spin rate are the
+   -- reference ones unless a case sets others.
    procedure Apply_Configuration (
       Self : in out Instance;
-      Sigma_Rprc : in Packed_F32x3.T := Pointing_Offset;
+      Sigma_Rpr0 : in Packed_F32x3.T := Pointing_Offset;
       Spin_Axis_Rp : in Packed_F32x3.T := Spin_Axis;
       Spin_Rate_Rp : in Short_Float := Spin_Rate
    ) is
       T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
       Params : Mrp_Rotation_Parameters.Instance;
    begin
-      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Sigma_Rcr0 (Body_Correction)), Success);
-      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Sigma_Rprc (Sigma_Rprc)), Success);
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Sigma_Rpr0 (Sigma_Rpr0)), Success);
       Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Spin_Axis_Rp (Spin_Axis_Rp)), Success);
       Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Spin_Rate ((Value => Spin_Rate_Rp))), Success);
       Parameter_Update_Status_Assert.Eq (T.Update_Parameters, Success);
@@ -87,12 +84,15 @@ package body Mrp_Rotation_Tests.Implementation is
    procedure Send_Tick_And_Check (Self : in out Instance; Expected : in Att_Ref.T) is
       T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
    begin
-      Att_Ref_Assert.Eq (
-         T.Att_Ref_Tick_T_Request ((
+      -- The references are compared unpacked. The third reference attitude has a
+      -- first element whose big-endian bytes are BD 67 E7 FF, and the comparison of
+      -- the packed type raises Constraint_Error on that value.
+      Att_Ref_U_Assert.Eq (
+         Att_Ref.Unpack (T.Att_Ref_Tick_T_Request ((
             Current_Tick => (Time => T.System_Time, Count => 0),
             Call_Time => Sys_Time.Arithmetic.To_Nanoseconds (T.System_Time),
-            Reference => Base_Reference)),
-         Expected, Epsilon => Epsilon);
+            Reference => Base_Reference))),
+         Att_Ref.Unpack (Expected), Epsilon => Epsilon);
    end Send_Tick_And_Check;
 
    -------------------------------------------------------------------------
@@ -143,9 +143,9 @@ package body Mrp_Rotation_Tests.Implementation is
       end loop;
    end Test;
 
-   -- The algorithm requires a finite body correction, pointing offset, and spin rate,
-   -- and a finite spin axis of unit length. Validation is the only guard keeping a
-   -- rejected value out of the throwing Set_Config, so exercise it directly.
+   -- The algorithm requires a finite pointing offset and spin rate, and a finite spin
+   -- axis of unit length. Validation is the only guard keeping a rejected value out of
+   -- the throwing Set_Config, so exercise it directly.
    overriding procedure Test_Invalid_Parameter (Self : in out Instance) is
       T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
       Params : Mrp_Rotation_Parameters.Instance;
@@ -154,8 +154,7 @@ package body Mrp_Rotation_Tests.Implementation is
       -- perturbed value rather than by leftover staging state.
       procedure Stage_Valid_Configuration is
       begin
-         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Sigma_Rcr0 (Body_Correction)), Success);
-         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Sigma_Rprc (Pointing_Offset)), Success);
+         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Sigma_Rpr0 (Pointing_Offset)), Success);
          Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Spin_Axis_Rp (Spin_Axis)), Success);
          Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Spin_Rate ((Value => Spin_Rate))), Success);
       end Stage_Valid_Configuration;
@@ -201,7 +200,7 @@ package body Mrp_Rotation_Tests.Implementation is
       -- A non-finite pointing offset is rejected the same way:
       Stage_Valid_Configuration;
       declare
-         Par : Parameter.T := Params.Sigma_Rprc (Pointing_Offset);
+         Par : Parameter.T := Params.Sigma_Rpr0 (Pointing_Offset);
       begin
          -- Overwrite the first of the three big-endian floats with +infinity.
          Par.Buffer (Par.Buffer'First .. Par.Buffer'First + 3) := [16#7F#, 16#80#, 16#00#, 16#00#];
@@ -236,12 +235,12 @@ package body Mrp_Rotation_Tests.Implementation is
       T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
       -- The rotation restarted at identity with the new pointing offset:
       Expected_After_Reset : constant array (1 .. 2) of Att_Ref.T := [
-         (Sigma_Rn => [0.0403984316, 0.9229082859, 0.1432314057],
-          Omega_Rn_N => [0.0982769650, 0.0001841562, -0.0002083537],
-          Domega_Rn_N => [0.0, 0.0000208354, 0.0000184156]),
-         (Sigma_Rn => [0.0404266498, 0.9229869697, 0.1428312159],
-          Omega_Rn_N => [0.0982769650, 0.0001841562, -0.0002083537],
-          Domega_Rn_N => [0.0, 0.0000208354, 0.0000184156])
+         (Sigma_Rn => [-0.1150175946, -0.9468844223, -0.2544873694],
+          Omega_Rn_N => [0.0983026237, 0.0003784300, 0.0001479139],
+          Domega_Rn_N => [0.0, -0.0000147914, 0.0000378430]),
+         (Sigma_Rn => [-0.1150062669, -0.9469478509, -0.2540614390],
+          Omega_Rn_N => [0.0983026237, 0.0003784300, 0.0001479139],
+          Domega_Rn_N => [0.0, -0.0000147914, 0.0000378430])
       ];
    begin
       -- Advance the rotation by two ticks:
@@ -253,7 +252,7 @@ package body Mrp_Rotation_Tests.Implementation is
 
       -- Update the pointing offset. It is pending, so the next tick continues the
       -- rotation with the old one:
-      Apply_Configuration (Self, Sigma_Rprc => New_Pointing_Offset);
+      Apply_Configuration (Self, Sigma_Rpr0 => New_Pointing_Offset);
       Send_Tick_And_Check (Self, Expected (3));
 
       -- The reset applies the new pointing offset and restarts the rotation:

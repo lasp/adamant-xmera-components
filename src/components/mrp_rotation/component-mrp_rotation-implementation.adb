@@ -12,19 +12,16 @@ package body Component.Mrp_Rotation.Implementation is
    -- caller can pass 'Access of each field. Init, Update_Parameters_Action, and
    -- Validate_Parameters all marshal the same values, so it is assembled in one place.
    type Pointer_Config is record
-      Sigma_Rcr0 : aliased Packed_F32x3_Record.C.U_C;
-      Sigma_Rprc : aliased Packed_F32x3_Record.C.U_C;
+      Sigma_Rpr0 : aliased Packed_F32x3_Record.C.U_C;
       Spin_Axis_Rp : aliased Packed_F32x3_Record.C.U_C;
    end record;
 
    -- Marshal the pointer arguments of the configuration.
    function To_Pointer_Config (
-      Sigma_Rcr0 : in Packed_F32x3.U;
-      Sigma_Rprc : in Packed_F32x3.U;
+      Sigma_Rpr0 : in Packed_F32x3.U;
       Spin_Axis_Rp : in Packed_F32x3.U
    ) return Pointer_Config is
-      (Sigma_Rcr0 => (Value => Packed_F32x3.C.To_C (Sigma_Rcr0)),
-       Sigma_Rprc => (Value => Packed_F32x3.C.To_C (Sigma_Rprc)),
+      (Sigma_Rpr0 => (Value => Packed_F32x3.C.To_C (Sigma_Rpr0)),
        Spin_Axis_Rp => (Value => Packed_F32x3.C.To_C (Spin_Axis_Rp)));
 
    --------------------------------------------------
@@ -40,15 +37,14 @@ package body Component.Mrp_Rotation.Implementation is
    -- it is not a runtime parameter. The type keeps it greater than zero.
    --
    overriding procedure Init (Self : in out Instance; Control_Period : in Basic_Types.Positive_Short_Float) is
-      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Self.Sigma_Rcr0, Self.Sigma_Rprc, Self.Spin_Axis_Rp);
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Self.Sigma_Rpr0, Self.Spin_Axis_Rp);
    begin
       Self.Control_Period := Control_Period;
       -- Create throws on an invalid configuration, so the parameter defaults must form a
       -- valid one. The generated Assert_Valid_Parameter_Defaults checks them at startup
       -- and in unit test set up. The control period's type keeps it positive.
       Self.Alg := Create (
-         Sigma_Rcr0     => Cfg.Sigma_Rcr0'Access,
-         Sigma_Rprc     => Cfg.Sigma_Rprc'Access,
+         Sigma_Rpr0     => Cfg.Sigma_Rpr0'Access,
          Spin_Axis_Rp   => Cfg.Spin_Axis_Rp'Access,
          Spin_Rate      => Self.Spin_Rate.Value,
          Control_Period => Self.Control_Period);
@@ -101,18 +97,17 @@ package body Component.Mrp_Rotation.Implementation is
    -- Description:
    --    Parameters for the Mrp Rotation component.
    -- This procedure is called when the parameters of a component have been updated. In this case we
-   -- push the whole configuration into the C algorithm so subsequent updates use the new body
-   -- correction, pointing offset, spin axis, and spin rate. The integrated rotation is kept. The
-   -- control period is fixed at initialization.
+   -- push the whole configuration into the C algorithm so subsequent updates use the new pointing
+   -- offset, spin axis, and spin rate. The integrated rotation is kept. The control period is
+   -- fixed at initialization.
    overriding procedure Update_Parameters_Action (Self : in out Instance) is
-      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Self.Sigma_Rcr0, Self.Sigma_Rprc, Self.Spin_Axis_Rp);
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Self.Sigma_Rpr0, Self.Spin_Axis_Rp);
    begin
       -- The values were checked by Validate_Parameters at staging, so Set_Config will not
       -- reject them.
       Set_Config (
          Self.Alg,
-         Sigma_Rcr0     => Cfg.Sigma_Rcr0'Access,
-         Sigma_Rprc     => Cfg.Sigma_Rprc'Access,
+         Sigma_Rpr0     => Cfg.Sigma_Rpr0'Access,
          Spin_Axis_Rp   => Cfg.Spin_Axis_Rp'Access,
          Spin_Rate      => Self.Spin_Rate.Value,
          Control_Period => Self.Control_Period);
@@ -124,8 +119,7 @@ package body Component.Mrp_Rotation.Implementation is
    -- throwing Create/Set_Config across the FFI boundary.
    overriding function Validate_Parameters (
       Self : in out Instance;
-      Sigma_Rcr0 : in Packed_F32x3.U;
-      Sigma_Rprc : in Packed_F32x3.U;
+      Sigma_Rpr0 : in Packed_F32x3.U;
       Spin_Axis_Rp : in Packed_F32x3.U;
       Spin_Rate : in Packed_F32.U
    ) return Parameter_Validation_Status.E is
@@ -133,10 +127,9 @@ package body Component.Mrp_Rotation.Implementation is
       -- that raises is caught here.
       Cfg : aliased Pointer_Config;
    begin
-      Cfg := To_Pointer_Config (Sigma_Rcr0, Sigma_Rprc, Spin_Axis_Rp);
+      Cfg := To_Pointer_Config (Sigma_Rpr0, Spin_Axis_Rp);
       return (if Validate_Config (
-                 Sigma_Rcr0     => Cfg.Sigma_Rcr0'Access,
-                 Sigma_Rprc     => Cfg.Sigma_Rprc'Access,
+                 Sigma_Rpr0     => Cfg.Sigma_Rpr0'Access,
                  Spin_Axis_Rp   => Cfg.Spin_Axis_Rp'Access,
                  Spin_Rate      => Spin_Rate.Value,
                  Control_Period => Self.Control_Period)
