@@ -78,8 +78,8 @@ package body Component.Stepper_Motor_Controller.Implementation is
          ));
       begin
          -- Map the algorithm output onto the step command interface. A positive
-         -- step delta maps to a clockwise step command and a negative delta to
-         -- a counter-clockwise one; a STOP maps to Halt; a NONE takes no
+         -- step delta maps to a counter-clockwise step command and a negative
+         -- delta to a clockwise one; a STOP maps to Halt; a NONE takes no
          -- action. A zero-step move is absorbed as a no-op rather than sent as
          -- an empty command.
          case Output.Command is
@@ -104,8 +104,8 @@ package body Component.Stepper_Motor_Controller.Implementation is
                         (if Saturated then Unsigned_16'Last else Unsigned_16 (Magnitude));
                      Step_Command : constant Stepper_Controller_Step.T := (
                         Command => (if Output.Steps_To_Move >= 0
-                                    then Stepper_Enums.Command_Type.Step_Cw
-                                    else Stepper_Enums.Command_Type.Step_Ccw),
+                                    then Stepper_Enums.Command_Type.Step_Ccw
+                                    else Stepper_Enums.Command_Type.Step_Cw),
                         Num_Steps => Num_Steps
                      );
                   begin

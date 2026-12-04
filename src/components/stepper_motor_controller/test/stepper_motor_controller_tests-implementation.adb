@@ -117,7 +117,7 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       T : Tester_Access renames Self.Tester;
    begin
       -- Case 1: forward move. Motor at step 0, reference at 10 degrees with
-      -- 360 steps per revolution (1 degree per step) commands 10 steps clockwise.
+      -- 360 steps per revolution (1 degree per step) commands 10 steps counter-clockwise.
       Stage_Config (T,
          Steps_Per_Revolution => 360,
          Motor_Min_Angle => 0.0,
@@ -129,11 +129,11 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
-         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 10));
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 10));
 
       -- Case 2: shortest path goes backward across zero. Motor at step 1,
-      -- reference at 359 degrees is 2 steps counter-clockwise, not 358 steps
-      -- clockwise.
+      -- reference at 359 degrees is 2 steps clockwise, not 358 steps
+      -- counter-clockwise.
       Restart_Component (T);
       Stage_Config (T,
          Steps_Per_Revolution => 360,
@@ -146,11 +146,11 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (2),
-         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 2));
+         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 2));
 
       -- Case 3: shortest path goes forward across the half-circle seam, and a
       -- full-circle range accepts a reference outside [0, 2*pi]. Motor at step
-      -- 170, reference at -170 degrees wraps to 20 steps clockwise.
+      -- 170, reference at -170 degrees wraps to 20 steps counter-clockwise.
       Restart_Component (T);
       Stage_Config (T,
          Steps_Per_Revolution => 360,
@@ -163,7 +163,7 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 3);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (3),
-         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 20));
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 20));
 
       -- No saturation events were produced by any nominal move:
       Natural_Assert.Eq (T.Event_T_Recv_Sync_History.Get_Count, 0);
@@ -192,7 +192,7 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
-         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 5));
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 5));
    end Test_Below_Min_Step_Command;
 
    -- Verify a reference change mid-move produces a halt command and the controller
@@ -212,7 +212,7 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
-         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 20));
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 20));
 
       -- Motor under way; the unchanged reference produces no new command:
       T.Motor_State := (Current_Position => 5, Is_Moving => Stepper_Enums.Motion_Status.Moving);
@@ -247,11 +247,11 @@ package body Stepper_Motor_Controller_Tests.Implementation is
 
       -- Back at idle, the controller re-plans from the settled position: the
       -- motor overshot to step 20, so reaching the 10 degree reference takes
-      -- 10 steps counter-clockwise:
+      -- 10 steps clockwise:
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 3);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (3),
-         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 10));
+         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 10));
 
       -- No saturation events during the whole exchange:
       Natural_Assert.Eq (T.Event_T_Recv_Sync_History.Get_Count, 0);
@@ -281,12 +281,12 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 0);
 
       -- An in-range reference at 50 degrees moves linearly from 60 to 50, 10
-      -- steps counter-clockwise (a partial range never wraps):
+      -- steps clockwise (a partial range never wraps):
       Set_Reference (T, 50.0 * Deg);
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
-         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 10));
+         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 10));
    end Test_Out_Of_Range_Reference;
 
    -- Verify step deltas exceeding the Num_Steps field range are saturated and
@@ -297,7 +297,7 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       -- A partial range keeps the delta linear, so a far-away current position
       -- produces a step delta beyond the Num_Steps field range. From step
       -- -100000 to the 60 degree reference is +100060 steps: the command
-      -- saturates at 65535 clockwise and the raw delta is reported:
+      -- saturates at 65535 counter-clockwise and the raw delta is reported:
       Stage_Config (T,
          Steps_Per_Revolution => 360,
          Motor_Min_Angle => 45.0 * Deg,
@@ -309,14 +309,14 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
-         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 65_535));
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 65_535));
       Natural_Assert.Eq (T.Event_T_Recv_Sync_History.Get_Count, 1);
       Natural_Assert.Eq (T.Step_Command_Saturated_History.Get_Count, 1);
       Step_Command_Saturated_Event_Assert.Eq (T.Step_Command_Saturated_History.Get (1),
          (Commanded_Delta => 100_060,
-          Sent_Command => (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 65_535)));
+          Sent_Command => (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 65_535)));
 
-      -- The same saturation applies counter-clockwise. From step +100000 to
+      -- The same saturation applies clockwise. From step +100000 to
       -- the 60 degree reference is -99940 steps:
       Restart_Component (T);
       Stage_Config (T,
@@ -330,12 +330,12 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Send_Tick (T);
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (2),
-         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 65_535));
+         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 65_535));
       Natural_Assert.Eq (T.Event_T_Recv_Sync_History.Get_Count, 2);
       Natural_Assert.Eq (T.Step_Command_Saturated_History.Get_Count, 2);
       Step_Command_Saturated_Event_Assert.Eq (T.Step_Command_Saturated_History.Get (2),
          (Commanded_Delta => -99_940,
-          Sent_Command => (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 65_535)));
+          Sent_Command => (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 65_535)));
    end Test_Step_Command_Saturation;
 
    -- Verify a stale motor state is accepted and used, while an unavailable motor
@@ -365,7 +365,7 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       T.Tick_T_Send ((Time => (100, 0), Count => 0));
       Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
       Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
-         (Command => Stepper_Enums.Command_Type.Step_Cw, Num_Steps => 10));
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 10));
 
       -- An unavailable motor state indicates a wiring defect and fails the
       -- tick's assertion; no command is produced:
