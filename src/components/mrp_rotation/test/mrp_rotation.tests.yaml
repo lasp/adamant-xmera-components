@@ -9,3 +9,5 @@ tests:
     description: Ensure a reset applies a pending configuration update, so the rotation restarts at identity with the new pointing offset.
   - name: Test_Spin_Axis_And_Rate
     description: Ensure the spin is the signed rate about the spin axis by checking that a reversed axis with a negated rate gives the reference rotation.
+  - name: Test_Zero_Spin_Rate
+    description: Ensure a zero spin rate with a zero spin axis is accepted and returns the base reference with only the pointing offset applied.
