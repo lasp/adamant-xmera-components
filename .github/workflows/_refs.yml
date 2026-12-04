@@ -41,7 +41,7 @@ jobs:
       # develop tip. trigger_jenkins_renode.yml POSTs this same value to
       # Jenkins, so the Renode build and the GitHub builds cannot disagree
       # about which fp32 revision they test.
-      fp32_fsw_xmera_ref: 'e57b878ca4d8253c5e7ecbd0e486fcb8bd18c59a'
+      fp32_fsw_xmera_ref: '758a396f549ca97d3b6eaa5fb47603e9db836e6c'
       # Eigen fork carrying freestanding-build support.
       eigen_ref: 'feature/freestanding'
       # Empty string means "follow lasp/adamant's default branch". 
