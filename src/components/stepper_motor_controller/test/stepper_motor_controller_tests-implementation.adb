@@ -257,6 +257,113 @@ package body Stepper_Motor_Controller_Tests.Implementation is
       Natural_Assert.Eq (T.Event_T_Recv_Sync_History.Get_Count, 0);
    end Test_Interrupt_And_Replan;
 
+   -- Verify no command is issued from idle while the motor reports motion and the
+   -- controller plans the next move from the position where the motor stopped.
+   overriding procedure Test_Motor_Moving_At_Idle (Self : in out Instance) is
+      T : Tester_Access renames Self.Tester;
+   begin
+      -- The controller is idle and the motor already moves. The 10 degree
+      -- reference differs from the motor position, but the controller sends no
+      -- step command to a moving motor; it goes to moving instead:
+      Stage_Config (T,
+         Steps_Per_Revolution => 360,
+         Motor_Min_Angle => 0.0,
+         Motor_Max_Angle => Two_Pi,
+         Settle_Count_Max => 0,
+         Min_Step_Command => 1,
+         Reference_Angle => 10.0 * Deg);
+      T.Motor_State := (Current_Position => 5, Is_Moving => Stepper_Enums.Motion_Status.Moving);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 0);
+
+      -- Moving: the reference differs from the last commanded target (step 0),
+      -- so the controller halts the motor:
+      T.Motor_State := (Current_Position => 4, Is_Moving => Stepper_Enums.Motion_Status.Moving);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
+      Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
+         (Command => Stepper_Enums.Command_Type.Halt, Num_Steps => 0));
+
+      -- Motor reports stationary: the controller enters settling, then with a
+      -- settle count of 0 returns to idle on the next cycle:
+      T.Motor_State := (Current_Position => 3, Is_Moving => Stepper_Enums.Motion_Status.Stationary);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
+
+      -- Back at idle with the motor at rest, the controller plans the move from
+      -- the position where the motor stopped: 7 steps counter-clockwise from
+      -- step 3 to the 10 degree reference:
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
+      Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (2),
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 7));
+
+      -- No saturation events during the whole exchange:
+      Natural_Assert.Eq (T.Event_T_Recv_Sync_History.Get_Count, 0);
+   end Test_Motor_Moving_At_Idle;
+
+   -- Verify the controller returns from settling to moving when the motor status
+   -- shows a commanded move one cycle late.
+   overriding procedure Test_Late_Motor_Status (Self : in out Instance) is
+      T : Tester_Access renames Self.Tester;
+   begin
+      -- Move toward a 10 degree reference from step 0:
+      Stage_Config (T,
+         Steps_Per_Revolution => 360,
+         Motor_Min_Angle => 0.0,
+         Motor_Max_Angle => Two_Pi,
+         Settle_Count_Max => 2,
+         Min_Step_Command => 1,
+         Reference_Angle => 10.0 * Deg);
+      T.Motor_State := (Current_Position => 0, Is_Moving => Stepper_Enums.Motion_Status.Stationary);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
+      Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (1),
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 10));
+
+      -- The motor status does not show the move yet, so the controller enters
+      -- settling:
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
+
+      -- The status now shows the move: the controller returns to moving and
+      -- sends no command:
+      T.Motor_State := (Current_Position => 1, Is_Moving => Stepper_Enums.Motion_Status.Moving);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 1);
+
+      -- Retarget to 20 degrees mid-move. The halt command shows that the
+      -- controller is in moving, not in settling or idle:
+      Set_Reference (T, 20.0 * Deg);
+      T.Motor_State := (Current_Position => 2, Is_Moving => Stepper_Enums.Motion_Status.Moving);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
+      Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (2),
+         (Command => Stepper_Enums.Command_Type.Halt, Num_Steps => 0));
+
+      -- Motor reports stationary: the settle count starts again from zero. The
+      -- controller stays quiescent for the settling entry cycle plus three
+      -- counting cycles:
+      T.Motor_State := (Current_Position => 3, Is_Moving => Stepper_Enums.Motion_Status.Stationary);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 2);
+
+      -- Back at idle, the controller re-plans from step 3: 17 steps
+      -- counter-clockwise to the 20 degree reference:
+      Send_Tick (T);
+      Natural_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get_Count, 3);
+      Stepper_Controller_Step_Assert.Eq (T.Stepper_Controller_Step_T_Recv_Sync_History.Get (3),
+         (Command => Stepper_Enums.Command_Type.Step_Ccw, Num_Steps => 17));
+   end Test_Late_Motor_Status;
+
    -- Verify references outside a partial motor angle range produce no motion and an
    -- in-range reference uses the linear path.
    overriding procedure Test_Out_Of_Range_Reference (Self : in out Instance) is
