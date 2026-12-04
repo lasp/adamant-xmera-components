@@ -14,6 +14,6 @@ fields:
     type: Stepper_Motor_Controller_Enums.Command_Type.E
     format: E8
   - name: Steps_To_Move
-    description: "[steps] Number of steps to move. Only valid for the MOVE command. Positive is clockwise, negative is counter-clockwise."
+    description: "[steps] Number of steps to move. Only valid for the MOVE command. Positive is counter-clockwise, negative is clockwise."
     type: Interfaces.Integer_32
     format: I32

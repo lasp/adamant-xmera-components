@@ -6,10 +6,10 @@ enums:
     literals:
       - name: Step_Cw
         value: 1
-        description: Step in the clockwise direction (positive step delta).
+        description: Step in the clockwise direction (negative step delta).
       - name: Step_Ccw
         value: 2
-        description: Step in the counter-clockwise direction (negative step delta).
+        description: Step in the counter-clockwise direction (positive step delta).
       - name: Halt
         value: 3
         description: Halt the current motion.
