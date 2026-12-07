@@ -111,28 +111,13 @@ package body Component.Dv_Accumulation.Implementation is
       Self : in out Instance;
       Accel_Bias_B : in Packed_F32x3.U
    ) return Parameter_Validation_Status.E is
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Bias : Packed_F32x3_Record.C.U_C;
+      Bias : constant Packed_F32x3_Record.C.U_C := (Value => Packed_F32x3.C.To_C (Accel_Bias_B));
    begin
-      Bias := (Value => Packed_F32x3.C.To_C (Accel_Bias_B));
-      -- The algorithm only requires a finite bias, and marshalling a non-finite one
-      -- raises above, so the predicate cannot fail here today. It is still the guard
-      -- should the algorithm's rules grow.
+      -- The algorithm only requires a finite bias, and staging rejects a non-finite
+      -- one, so the predicate cannot fail here today. It is still the guard should the
+      -- algorithm's rules grow.
       return (if Validate_Config (Control_Period => Self.Control_Period, Accel_Bias_B => Bias)
               then Parameter_Validation_Status.Valid else Parameter_Validation_Status.Invalid);
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the bias here keeps
-      -- that from unwinding into the Parameters component.
-      -- TODO: The generated validation of the staged bytes should reject a non-finite
-      -- value, but GNAT Pro 25.2 evaluates 'Valid on an element of a packed float array
-      -- with a non native Scalar_Storage_Order on the unswapped bytes, so at staging a
-      -- NaN or infinity passes. FSF GCC fixed this in 60f5887173a4. Once the compiler
-      -- fix arrives this handler is unreachable and can go, along with the injection in
-      -- the parameter rejection test.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

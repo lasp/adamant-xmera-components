@@ -4,6 +4,7 @@
 
 with Ada.Assertions;
 with AUnit.Assertions;
+with Non_Finite_Staging;
 with Parameter;
 with Basic_Assertions; use Basic_Assertions;
 with Packed_F32;
@@ -148,20 +149,21 @@ package body Thrust_Vectoring_Tests.Implementation is
       Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.R_Cb_B (Thrust_Point)), Success);
       Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Validation_Error);
 
-      -- A non-finite thrust point is rejected. The value is injected as raw bytes because the
-      -- compiler will not let a non-finite Short_Float be written as a literal, and
-      -- because that is how one would arrive: as bytes from the ground. Staging accepts
-      -- it, and converting it for the algorithm raises, which validation reports as a
-      -- rejection.
+      -- A non-finite thrust point is rejected at staging. The value is injected as raw
+      -- bytes because the compiler will not let a non-finite Short_Float be written as a
+      -- literal, and because that is how one would arrive: as bytes from the ground.
       Stage_Valid_Configuration;
       declare
          Par : Parameter.T := Params.R_Mb_B (Thrust_Point);
       begin
          -- Overwrite the first of the three big-endian floats with +infinity.
          Par.Buffer (Par.Buffer'First .. Par.Buffer'First + 3) := [16#7F#, 16#80#, 16#00#, 16#00#];
-         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Par), Success);
+         -- TODO: Temporary workaround. Remove this condition once the Linux unit
+         -- tests use a compiler with the fix, see Non_Finite_Staging.
+         if Non_Finite_Staging.Is_Rejected then
+            Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Par), Validation_Error);
+         end if;
       end;
-      Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Validation_Error);
 
       -- Restoring the reference configuration makes the set acceptable again, so the
       -- rejections above were caused by the perturbed values:

@@ -132,11 +132,8 @@ package body Component.Triad.Implementation is
       N3_Axis : in Packed_N3_Axis.U
    ) return Parameter_Validation_Status.E is
       Ignore : Instance renames Self;
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : aliased Pointer_Config;
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Sada_Hat_B, Thrust_Req_Hat_N);
    begin
-      Cfg := To_Pointer_Config (Sada_Hat_B, Thrust_Req_Hat_N);
       if Validate_Config (
          Sada_Hat_B       => Cfg.Sada_Hat_B'Access,
          Thrust_Req_Hat_N => Cfg.Thrust_Req_Hat_N'Access,
@@ -146,12 +143,6 @@ package body Component.Triad.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

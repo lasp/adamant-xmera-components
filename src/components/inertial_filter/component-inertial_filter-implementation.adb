@@ -103,11 +103,11 @@ package body Component.Inertial_Filter.Implementation is
       pragma Assert (Star_Tracker_Status = Success or else Star_Tracker_Status = Stale);
 
       -- Widen a single precision star tracker vector to the double precision the shim
-      -- takes. The elements are read through the generated Unpack: GNAT Pro 25.2
-      -- evaluates the validity check of a big endian packed float element on the
-      -- unswapped bytes, so a direct read raises invalid data for some valid values.
-      -- FSF GCC fixed this in 60f5887173a4.
-      -- TODO: Read the elements directly once the compiler fix arrives. The producer
+      -- takes. The elements are read through the generated Unpack: the native GNAT 15
+      -- the unit tests build with evaluates the validity check of a big endian packed
+      -- float element on the unswapped bytes, so a direct read raises invalid data for
+      -- some valid values. FSF GCC fixed this in 60f5887173a4.
+      -- TODO: Read the elements directly once the native compiler has the fix. The producer
       -- publishes single precision and the algorithm takes double, so one side should
       -- change and the widening go away as well.
       function To_C (Vector : in Packed_F32x3.T) return Packed_F64x3.C.U_C is
@@ -252,11 +252,8 @@ package body Component.Inertial_Filter.Implementation is
       Measurement_Delay : in Packed_F64.U
    ) return Parameter_Validation_Status.E is
       Ignore : Instance renames Self;
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : aliased Pointer_Config;
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Process_Noise_Diagonal, Initial_State, Initial_Covariance_Diagonal);
    begin
-      Cfg := To_Pointer_Config (Process_Noise_Diagonal, Initial_State, Initial_Covariance_Diagonal);
       if Validate_Config (
          Alpha                      => Alpha.Value,
          Beta                       => Beta.Value,
@@ -271,18 +268,6 @@ package body Component.Inertial_Filter.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      -- TODO: The generated validation of the staged bytes should reject a non-finite
-      -- value, but GNAT Pro 25.2 evaluates 'Valid on an element of a packed float array
-      -- with a non native Scalar_Storage_Order on the unswapped bytes, so at staging a
-      -- NaN or infinity passes. FSF GCC fixed this in 60f5887173a4. Once the compiler
-      -- fix arrives this handler is unreachable and can go, along with the injection in
-      -- the parameter rejection test.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

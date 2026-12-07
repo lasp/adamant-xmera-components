@@ -164,12 +164,6 @@ package body Component.Sun_Search_Point.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float array staging accepts a
-      -- non-finite value, and marshalling it in Packed_F32x3.C.To_C raises. Rejecting the set
-      -- here keeps that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------
