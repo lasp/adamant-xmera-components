@@ -83,28 +83,13 @@ package body Component.Inertial_3d.Implementation is
       Sigma_Rn : in Packed_F32x3.U
    ) return Parameter_Validation_Status.E is
       Ignore : Instance renames Self;
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Sigma_Rn_C : Packed_F32x3_Record.C.U_C;
+      Sigma_Rn_C : constant Packed_F32x3_Record.C.U_C := (Value => Packed_F32x3.C.To_C (Sigma_Rn));
    begin
-      Sigma_Rn_C := (Value => Packed_F32x3.C.To_C (Sigma_Rn));
       if Validate_Config (Sigma_Rn => Sigma_Rn_C) then
          return Parameter_Validation_Status.Valid;
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the attitude here
-      -- keeps that from unwinding into the caller.
-      -- TODO: The generated validation of the staged bytes should reject a non-finite
-      -- value, but GNAT Pro 25.2 evaluates 'Valid on an element of a packed float array
-      -- with a non native Scalar_Storage_Order on the unswapped bytes, so at staging a
-      -- NaN or infinity passes. FSF GCC fixed this in 60f5887173a4. Once the compiler
-      -- fix arrives this handler is unreachable and can go, along with the injection in
-      -- the parameter rejection test.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
 end Component.Inertial_3d.Implementation;

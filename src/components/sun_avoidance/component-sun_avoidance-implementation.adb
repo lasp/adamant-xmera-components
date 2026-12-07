@@ -130,12 +130,9 @@ package body Component.Sun_Avoidance.Implementation is
       Slew_Rate : in Packed_F32.U
    ) return Parameter_Validation_Status.E is
       Ignore : Instance renames Self;
-      -- The sensitive axis crosses by pointer, so it needs an object to point at. It is
-      -- filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Sensitive_Hat_C : aliased Packed_F32x3_Record.C.U_C;
+      -- The sensitive axis crosses by pointer, so it needs an object to point at.
+      Sensitive_Hat_C : aliased constant Packed_F32x3_Record.C.U_C := (Value => Packed_F32x3.C.To_C (Sensitive_Hat_B));
    begin
-      Sensitive_Hat_C := (Value => Packed_F32x3.C.To_C (Sensitive_Hat_B));
       if Validate_Config (
          Sensitive_Hat_B => Sensitive_Hat_C'Access,
          Slew_Rate       => Slew_Rate.Value)
@@ -144,12 +141,6 @@ package body Component.Sun_Avoidance.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

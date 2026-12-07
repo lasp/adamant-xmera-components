@@ -94,28 +94,13 @@ package body Component.Dv_Guidance.Implementation is
       R_Hat_Pref_N : in Packed_F32x3.U
    ) return Parameter_Validation_Status.E is
       Ignore : Instance renames Self;
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : Frame_Config;
+      Cfg : constant Frame_Config := To_Frame_Config (Requested_Dv_N, R_Hat_Pref_N);
    begin
-      Cfg := To_Frame_Config (Requested_Dv_N, R_Hat_Pref_N);
       if Validate_Config (Requested_Dv_N => Cfg.Requested_Dv_N, R_Hat_Pref_N => Cfg.R_Hat_Pref_N) then
          return Parameter_Validation_Status.Valid;
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the frame here
-      -- keeps that from unwinding into the caller.
-      -- TODO: The generated validation of the staged bytes should reject a non-finite
-      -- value, but GNAT Pro 25.2 evaluates 'Valid on an element of a packed float array
-      -- with a non native Scalar_Storage_Order on the unswapped bytes, so at staging a
-      -- NaN or infinity passes. FSF GCC fixed this in 60f5887173a4. Once the compiler
-      -- fix arrives this handler is unreachable and can go, along with the injection in
-      -- the parameter rejection test.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
 end Component.Dv_Guidance.Implementation;

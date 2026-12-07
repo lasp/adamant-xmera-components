@@ -113,13 +113,10 @@ package body Component.Thrust_Vectoring.Implementation is
    ) return Parameter_Validation_Status.E is
       Ignore : Instance renames Self;
       -- The thrust point and center of mass cross by pointer, so they need objects to
-      -- point at. They are filled in below, inside the handled part of the function,
-      -- so that a conversion that raises is caught here.
-      R_Mb_B_C : aliased Packed_F32x3_Record.C.U_C;
-      R_Cb_B_C : aliased Packed_F32x3_Record.C.U_C;
+      -- point at.
+      R_Mb_B_C : aliased constant Packed_F32x3_Record.C.U_C := (Value => Packed_F32x3.C.To_C (R_Mb_B));
+      R_Cb_B_C : aliased constant Packed_F32x3_Record.C.U_C := (Value => Packed_F32x3.C.To_C (R_Cb_B));
    begin
-      R_Mb_B_C := (Value => Packed_F32x3.C.To_C (R_Mb_B));
-      R_Cb_B_C := (Value => Packed_F32x3.C.To_C (R_Cb_B));
       if Validate_Config (
          R_Mb_B => R_Mb_B_C'Access,
          Thrust => Thrust.Value,
@@ -129,12 +126,6 @@ package body Component.Thrust_Vectoring.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

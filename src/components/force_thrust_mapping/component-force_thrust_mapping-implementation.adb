@@ -146,11 +146,8 @@ package body Component.Force_Thrust_Mapping.Implementation is
       Thruster_Availability : in Thruster_Availability_X8.U
    ) return Parameter_Validation_Status.E is
       pragma Unreferenced (Self);
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : aliased Pointer_Config;
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (R_Thruster_B, T_Hat_Thruster_B, Center_Of_Mass_B, Desired_Control_Axes_B, Thruster_Availability);
    begin
-      Cfg := To_Pointer_Config (R_Thruster_B, T_Hat_Thruster_B, Center_Of_Mass_B, Desired_Control_Axes_B, Thruster_Availability);
       if Validate_Config (
          Num_Thrusters          => Num_Thrusters.Value,
          R_Thruster_B           => Cfg.R_Thruster'Access,
@@ -163,12 +160,6 @@ package body Component.Force_Thrust_Mapping.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------
