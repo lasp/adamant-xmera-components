@@ -180,11 +180,8 @@ package body Component.Momentum_Management.Implementation is
       Rw_Inertias : in Packed_F32x4.U;
       Wheel_Availability : in Wheel_Availability_X4.U
    ) return Parameter_Validation_Status.E is
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : aliased Pointer_Config;
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Dumpable_Projection, Hs_Desired, Rw_Spin_Axes, Rw_Inertias, Wheel_Availability);
    begin
-      Cfg := To_Pointer_Config (Dumpable_Projection, Hs_Desired, Rw_Spin_Axes, Rw_Inertias, Wheel_Availability);
       if Validate_Config (
          Hs_Min                => Hs_Min.Value,
          Kp                    => Proportional_Gain_Kp.Value,
@@ -201,18 +198,6 @@ package body Component.Momentum_Management.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      -- TODO: The generated validation of the staged bytes should reject a non-finite
-      -- value, but GNAT Pro 25.2 evaluates 'Valid on an element of a packed float array
-      -- with a non native Scalar_Storage_Order on the unswapped bytes, so at staging a
-      -- NaN or infinity passes. FSF GCC fixed this in 60f5887173a4. Once the compiler
-      -- fix arrives this handler is unreachable and can go, along with the injection in
-      -- the parameter rejection test.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

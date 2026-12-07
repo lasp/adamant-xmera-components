@@ -152,11 +152,8 @@ package body Component.Css_Weighted_Least_Squares.Implementation is
       Use_Measurements_As_Weights : in Packed_Boolean.U;
       Sensor_Use_Thresh : in Packed_F32.U
    ) return Parameter_Validation_Status.E is
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : aliased Pointer_Config;
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Css_N_Hat_B, Css_Availability);
    begin
-      Cfg := To_Pointer_Config (Css_N_Hat_B, Css_Availability);
       if Validate_Config (
          Css_N_Hat_B                 => Cfg.Boresights'Access,
          Css_Availability            => Cfg.Availability'Access,
@@ -168,12 +165,6 @@ package body Component.Css_Weighted_Least_Squares.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

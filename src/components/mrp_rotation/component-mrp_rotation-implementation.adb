@@ -129,11 +129,8 @@ package body Component.Mrp_Rotation.Implementation is
       Spin_Axis_Rp : in Packed_F32x3.U;
       Spin_Rate : in Packed_F32.U
    ) return Parameter_Validation_Status.E is
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : aliased Pointer_Config;
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Sigma_Rcr0, Sigma_Rprc, Spin_Axis_Rp);
    begin
-      Cfg := To_Pointer_Config (Sigma_Rcr0, Sigma_Rprc, Spin_Axis_Rp);
       return (if Validate_Config (
                  Sigma_Rcr0     => Cfg.Sigma_Rcr0'Access,
                  Sigma_Rprc     => Cfg.Sigma_Rprc'Access,
@@ -141,12 +138,6 @@ package body Component.Mrp_Rotation.Implementation is
                  Spin_Rate      => Spin_Rate.Value,
                  Control_Period => Self.Control_Period)
               then Parameter_Validation_Status.Valid else Parameter_Validation_Status.Invalid);
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

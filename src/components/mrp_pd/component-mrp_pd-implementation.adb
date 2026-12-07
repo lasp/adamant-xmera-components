@@ -120,9 +120,6 @@ package body Component.Mrp_Pd.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------

@@ -199,11 +199,8 @@ package body Component.Mrp_Feedback.Implementation is
       Rw_Inertias : in Packed_F32x4.U;
       Wheel_Availability : in Wheel_Availability_X4.U
    ) return Parameter_Validation_Status.E is
-      -- Filled in below, inside the handled part of the function, so that a conversion
-      -- that raises is caught here.
-      Cfg : aliased Pointer_Config;
+      Cfg : aliased constant Pointer_Config := To_Pointer_Config (Known_Torque_Pnt_B_B, Inertia, Rw_Spin_Axes, Rw_Inertias, Wheel_Availability);
    begin
-      Cfg := To_Pointer_Config (Known_Torque_Pnt_B_B, Inertia, Rw_Spin_Axes, Rw_Inertias, Wheel_Availability);
       if Validate_Config (
          Kp                   => Proportional_Gain_Kp.Value,
          Kd                   => Derivative_Gain_Kd.Value,
@@ -221,12 +218,6 @@ package body Component.Mrp_Feedback.Implementation is
       else
          return Parameter_Validation_Status.Invalid;
       end if;
-   exception
-      -- Reachable, and the parameter rejection test covers it: float staging accepts a
-      -- non-finite value, and marshalling it above raises. Rejecting the set here keeps
-      -- that from unwinding into the Parameters component.
-      when Constraint_Error =>
-         return Parameter_Validation_Status.Invalid;
    end Validate_Parameters;
 
    -----------------------------------------------
