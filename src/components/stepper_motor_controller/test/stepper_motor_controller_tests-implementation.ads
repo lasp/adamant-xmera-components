@@ -23,6 +23,12 @@ private
    -- Verify a reference change mid-move produces a halt command and the controller
    -- re-plans from the settled position after the settle duration.
    overriding procedure Test_Interrupt_And_Replan (Self : in out Instance);
+   -- Verify no command is issued from idle while the motor reports motion and the
+   -- controller plans the next move from the position where the motor stopped.
+   overriding procedure Test_Motor_Moving_At_Idle (Self : in out Instance);
+   -- Verify the controller returns from settling to moving when the motor status
+   -- shows a commanded move one cycle late.
+   overriding procedure Test_Late_Motor_Status (Self : in out Instance);
    -- Verify references outside a partial motor angle range produce no motion and an
    -- in-range reference uses the linear path.
    overriding procedure Test_Out_Of_Range_Reference (Self : in out Instance);

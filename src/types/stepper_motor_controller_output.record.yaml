@@ -1,6 +1,6 @@
 ---
 #  /*! @brief Type of command produced by the stepper motor controller */
-#  typedef enum StepperMotorCommandType { NONE = 0, STOP, MOVE } StepperMotorCommandType;
+#  typedef enum StepperMotorCommandType { NONE = 0, HALT, MOVE } StepperMotorCommandType;
 #
 #  /*! @brief Output from the stepper motor controller algorithm */
 #  typedef struct StepperMotorControllerOutput {
