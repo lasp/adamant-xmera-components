@@ -1,0 +1,11 @@
+---
+description: Parameters for the Att Ref Correction component.
+parameters:
+  - name: Sigma_Rr0
+    description: "[-] Fixed rotation, the MRP of the output reference R relative to the input reference R0. Must be finite. An MRP with a norm greater than 1 is stored as its shadow set."
+    type: Packed_F32x3.T
+    default: "[0.0, 0.0, 0.0]"
+  - name: Direction
+    description: "[-] Which rotation Sigma_Rr0 gives. Direct applies the rotation of the MRP. Transposed applies its transpose, for an MRP that is stored in the opposite sense."
+    type: Packed_Correction_Direction.T
+    default: "(Value => Att_Ref_Correction_Enums.Correction_Direction.Direct)"
