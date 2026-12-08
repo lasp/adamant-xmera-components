@@ -20,17 +20,17 @@ package body Dv_Guidance_Tests.Implementation is
 
    -- Burn frames and their reference attitudes. The first is the one of the
    -- algorithm's Python reference test (_tests/test_dvGuidance.py), the second the
-   -- stand-in frame of the parameter defaults. The third axis of the frame points
-   -- along the delta-V, the first along the preferred direction crossed with it, and
-   -- the second completes the frame. The MRP is that of the burn frame relative to the
-   -- inertial frame.
+   -- stand-in frame of the parameter defaults. The first axis of the frame points
+   -- along the delta-V, the third along the delta-V crossed with the secondary
+   -- direction, and the second completes the frame. The MRP is that of the burn frame
+   -- relative to the inertial frame.
    Reference_Dv : constant Packed_F32x3.T := [5.0, 5.0, 5.0];
-   Reference_Pref : constant Packed_F32x3.T := [1.0, 0.0, 0.0];
-   Reference_Sigma : constant Packed_F32x3.T := [-0.29583319, -0.03894718, -0.45731849];
-   Stand_In_Sigma : constant Packed_F32x3.T := [0.0, 0.0, -0.41421356];
-   Other_Dv : constant Packed_F32x3.T := [1.0, 0.0, 0.0];
-   Other_Pref : constant Packed_F32x3.T := [0.0, 1.0, 0.0];
-   Other_Sigma : constant Packed_F32x3.T := [0.0, 0.41421356, 0.0];
+   Reference_Secondary : constant Packed_F32x3.T := [1.0, 0.0, 0.0];
+   Reference_Sigma : constant Packed_F32x3.T := [-0.61236149, -0.31698163, -0.13129809];
+   Stand_In_Sigma : constant Packed_F32x3.T := [-0.33333333, -0.33333333, -0.33333333];
+   Other_Dv : constant Packed_F32x3.T := [0.0, 0.0, 1.0];
+   Other_Secondary : constant Packed_F32x3.T := [0.0, 1.0, 0.0];
+   Other_Sigma : constant Packed_F32x3.T := [0.0, -0.41421356, 0.0];
 
    Zero_Vector : constant Packed_F32x3.T := [0.0, 0.0, 0.0];
    Epsilon : constant := 1.0E-6;
@@ -39,21 +39,21 @@ package body Dv_Guidance_Tests.Implementation is
    -- Helpers:
    -------------------------------------------------------------------------
 
-   -- Stage the burn frame, the requested delta-V and the preferred direction.
-   procedure Stage_Frame (Self : in out Instance; Dv : in Packed_F32x3.T; Pref : in Packed_F32x3.T) is
+   -- Stage the burn frame, the requested delta-V and the secondary direction.
+   procedure Stage_Frame (Self : in out Instance; Dv : in Packed_F32x3.T; Secondary : in Packed_F32x3.T) is
       T : Component.Dv_Guidance.Implementation.Tester.Instance_Access renames Self.Tester;
       Params : Dv_Guidance_Parameters.Instance;
    begin
       Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Requested_Dv_N (Dv)), Success);
-      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.R_Hat_Pref_N (Pref)), Success);
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Secondary_Direction_N (Secondary)), Success);
    end Stage_Frame;
 
    -- Stage, validate and update the burn frame, as the state manager does when a burn
    -- is commanded.
-   procedure Set_Frame (Self : in out Instance; Dv : in Packed_F32x3.T; Pref : in Packed_F32x3.T) is
+   procedure Set_Frame (Self : in out Instance; Dv : in Packed_F32x3.T; Secondary : in Packed_F32x3.T) is
       T : Component.Dv_Guidance.Implementation.Tester.Instance_Access renames Self.Tester;
    begin
-      Stage_Frame (Self, Dv, Pref);
+      Stage_Frame (Self, Dv, Secondary);
       Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Success);
       Parameter_Update_Status_Assert.Eq (T.Update_Parameters, Success);
       T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
@@ -108,26 +108,26 @@ package body Dv_Guidance_Tests.Implementation is
 
       -- The burn frame of the reference test is returned on every tick after it is
       -- set:
-      Set_Frame (Self, Reference_Dv, Reference_Pref);
+      Set_Frame (Self, Reference_Dv, Reference_Secondary);
       for I in 1 .. 3 loop
          Check_Reference (Self, Reference_Sigma);
       end loop;
    end Test;
 
-   -- Ensure a newly set delta-V and preferred direction reach the reference on the
+   -- Ensure a newly set delta-V and secondary direction reach the reference on the
    -- next tick.
    overriding procedure Test_Burn_Frame_Update (Self : in out Instance) is
    begin
-      Set_Frame (Self, Reference_Dv, Reference_Pref);
+      Set_Frame (Self, Reference_Dv, Reference_Secondary);
       Check_Reference (Self, Reference_Sigma);
 
       -- A new burn frame replaces the old one on the next tick:
-      Set_Frame (Self, Other_Dv, Other_Pref);
+      Set_Frame (Self, Other_Dv, Other_Secondary);
       Check_Reference (Self, Other_Sigma);
    end Test_Burn_Frame_Update;
 
    -- The algorithm requires a finite delta-V at least 1e-6 m/s long and a finite
-   -- preferred direction of unit length that is not parallel to it. Validation is the
+   -- secondary direction of unit length that is not parallel to it. Validation is the
    -- only guard keeping a rejected frame out of the throwing Set_Config, so exercise
    -- it directly.
    overriding procedure Test_Invalid_Parameter (Self : in out Instance) is
@@ -136,21 +136,21 @@ package body Dv_Guidance_Tests.Implementation is
 
       -- Stage a frame the algorithm rejects, check validation refuses it, and check
       -- the reference in effect is unchanged.
-      procedure Expect_Rejection (Dv : in Packed_F32x3.T; Pref : in Packed_F32x3.T) is
+      procedure Expect_Rejection (Dv : in Packed_F32x3.T; Secondary : in Packed_F32x3.T) is
       begin
-         Stage_Frame (Self, Dv, Pref);
+         Stage_Frame (Self, Dv, Secondary);
          Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Validation_Error);
          Check_Reference (Self, Reference_Sigma);
       end Expect_Rejection;
    begin
       -- The reference frame is accepted:
-      Set_Frame (Self, Reference_Dv, Reference_Pref);
+      Set_Frame (Self, Reference_Dv, Reference_Secondary);
       Check_Reference (Self, Reference_Sigma);
 
       -- A zero or too short delta-V has no direction:
-      Expect_Rejection (Zero_Vector, Reference_Pref);
-      Expect_Rejection ([1.0E-7, 0.0, 0.0], Reference_Pref);
-      -- The preferred direction must be a unit vector, and not along the delta-V:
+      Expect_Rejection (Zero_Vector, Reference_Secondary);
+      Expect_Rejection ([1.0E-7, 0.0, 0.0], Reference_Secondary);
+      -- The secondary direction must be a unit vector, and not along the delta-V:
       Expect_Rejection (Reference_Dv, [0.9, 0.0, 0.0]);
       Expect_Rejection (Reference_Dv, [0.57735027, 0.57735027, 0.57735027]);
 
@@ -167,12 +167,12 @@ package body Dv_Guidance_Tests.Implementation is
          if Non_Finite_Staging.Is_Rejected then
             Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Par), Validation_Error);
          end if;
-         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.R_Hat_Pref_N (Reference_Pref)), Success);
+         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Secondary_Direction_N (Reference_Secondary)), Success);
       end;
       Check_Reference (Self, Reference_Sigma);
 
       -- Another valid frame is still accepted after the rejections:
-      Set_Frame (Self, Other_Dv, Other_Pref);
+      Set_Frame (Self, Other_Dv, Other_Secondary);
       Check_Reference (Self, Other_Sigma);
    end Test_Invalid_Parameter;
 

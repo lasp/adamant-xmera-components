@@ -1,5 +1,5 @@
 ---
-description: MRP rotation attitude guidance. Applies a fixed body correction, a pointing offset, and a constant rate rotation to an input attitude reference frame, advancing the rotation by one control period each tick, and returns the resulting reference attitude, rate, and acceleration. Wraps the MrpRotationAlgorithm C++ algorithm via its C shim.
+description: MRP rotation attitude guidance. Applies a pointing offset and a constant rate rotation to an input attitude reference frame, advancing the rotation by one control period each tick, and returns the resulting reference attitude, rate, and acceleration. Wraps the MrpRotationAlgorithm C++ algorithm via its C shim.
 execution: passive
 init:
   description: Initializes the MRP rotation algorithm with the control period and the default parameter values.
