@@ -1,0 +1,7 @@
+---
+description: Attitude reference correction direction, packed as an 8-bit enumeration. Values outside the enumeration fail type validation during parameter staging.
+fields:
+  - name: Value
+    description: The correction direction.
+    type: Att_Ref_Correction_Enums.Correction_Direction.E
+    format: E8

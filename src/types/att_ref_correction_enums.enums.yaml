@@ -1,0 +1,12 @@
+---
+description: Enumerations for the Att Ref Correction component.
+enums:
+  - name: Correction_Direction
+    description: Which rotation the correction MRP gives. Values match the C CorrectionDirection_c enumeration.
+    literals:
+      - name: Direct
+        value: 0
+        description: Apply the rotation of the MRP.
+      - name: Transposed
+        value: 1
+        description: Apply the transpose of the rotation of the MRP, which is its inverse.

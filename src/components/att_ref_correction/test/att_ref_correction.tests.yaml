@@ -1,0 +1,9 @@
+---
+description: This is a unit test suite for the Att Ref Correction component
+tests:
+  - name: Test
+    description: Run the algorithm through the direct and transposed rotations of the Python reference test, with expected values from its reference model, to ensure the Ada to C to C++ integration is sound.
+  - name: Test_Invalid_Parameter
+    description: Ensure a staged configuration with a non-finite rotation or an undefined direction is refused.
+  - name: Test_Reset_Applies_Pending_Parameters
+    description: Ensure an updated configuration stays pending until a reset applies it.
