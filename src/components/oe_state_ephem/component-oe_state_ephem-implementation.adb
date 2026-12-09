@@ -33,6 +33,7 @@ package body Component.Oe_State_Ephem.Implementation is
          -- applied right here via Create.
          Stage_If_Valid (Default_Table, Valid);
          pragma Assert (Valid);
+         pragma Annotate (GNATSAS, Intentional, "assertion", "a default table the algorithm rejects is a wiring error");
          Alg := Create (Config);
          Is_Staged := False;
       end Init;
