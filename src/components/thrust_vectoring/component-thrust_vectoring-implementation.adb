@@ -135,7 +135,6 @@ package body Component.Thrust_Vectoring.Implementation is
    --    Data dependencies for the Thrust Vectoring component.
    -- Invalid data dependency handler. This procedure is called when a data dependency's id or length are found to be invalid:
    overriding procedure Invalid_Data_Dependency (Self : in out Instance; Id : in Data_Product_Types.Data_Product_Id; Ret : in Data_Product_Return.T) is
-      pragma Annotate (GNATSAS, Intentional, "subp always fails", "intentional assertion");
    begin
       -- None of the data dependencies should be invalid in this case.
       pragma Assert (False);
