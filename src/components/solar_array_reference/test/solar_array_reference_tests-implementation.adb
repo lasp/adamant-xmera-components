@@ -207,9 +207,13 @@ package body Solar_Array_Reference_Tests.Implementation is
       Set_Tick_And_Check (Self, 4, Specified_Angle, 0.5, 0.3, Reference_A, Sun_Z, 0.5);
       Set_Tick_And_Check (Self, 5, Specified_Angle, -2.0, 2.0, Reference_A, Sun_Z, -2.0);
 
+      -- Specified angles near both bounds, as in the Python reference test:
+      Set_Tick_And_Check (Self, 6, Specified_Angle, 3.0, 0.0, Reference_A, Sun_X, 3.0);
+      Set_Tick_And_Check (Self, 7, Specified_Angle, -3.0, 0.0, Reference_A, Sun_X, -3.0);
+
       -- The mode is applied by a reset, which also zeroes the retained angle, so the
       -- aligned sun falls back to zero rather than to the specified angle:
-      Set_Tick_And_Check (Self, 6, Auto_Track, 0.0, 0.0, Zero_Reference, Drive_Axis, 0.0);
+      Set_Tick_And_Check (Self, 8, Auto_Track, 0.0, 0.0, Zero_Reference, Drive_Axis, 0.0);
    end Test_Tracking_Mode_Variants;
 
    -- The reset connector zeroes the reference angle the algorithm retains, so an
