@@ -97,9 +97,9 @@ package body Component.Solar_Array_Reference.Implementation is
       ));
    end Tick_T_Recv_Sync;
 
-   -- Zero the reference angle the algorithm retains from the previous tick, which is
-   -- its fallback when the sun is aligned with the drive axis. The configuration is
-   -- untouched.
+   -- Apply any pending parameter update, then zero the reference angle the algorithm
+   -- retains from the previous tick, which is its fallback when the sun is aligned
+   -- with the drive axis. A parameter update takes effect here, not on a tick.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

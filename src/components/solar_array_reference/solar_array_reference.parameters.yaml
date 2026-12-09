@@ -10,7 +10,7 @@ parameters:
     type: Packed_F32x3.T
     default: "[0.0, 1.0, 0.0]"
   - name: Alignment_Threshold
-    description: "[rad] Angle between the sun direction and the drive axis below which the array has no preferred angle and the reference holds the current angle. Must be in [1e-3, pi/2]."
+    description: "[rad] Angle between the sun direction and the drive axis below which the array has no preferred angle and the reference holds the reference angle of the previous tick, which is zero after a reset. Must be in [1e-3, pi/2]."
     type: Packed_F32.T
     default: "(Value => 0.1)"
   - name: Mode

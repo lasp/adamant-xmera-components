@@ -50,9 +50,9 @@ private
    ---------------------------------------
    -- Run the algorithm up to the current time.
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
-   -- Zero the reference angle the algorithm retains from the previous tick, which is
-   -- its fallback when the sun is aligned with the drive axis. The configuration is
-   -- untouched.
+   -- Apply any pending parameter update, then zero the reference angle the algorithm
+   -- retains from the previous tick, which is its fallback when the sun is aligned
+   -- with the drive axis. A parameter update takes effect here, not on a tick.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

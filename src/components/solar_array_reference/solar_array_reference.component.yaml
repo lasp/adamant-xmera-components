@@ -7,7 +7,7 @@ connectors:
   - description: Run the algorithm up to the current time.
     type: Tick.T
     kind: recv_sync
-  - description: Zero the reference angle the algorithm retains from the previous tick, which is its fallback when the sun is aligned with the drive axis. The configuration is untouched.
+  - description: Apply any pending parameter update, then zero the reference angle the algorithm retains from the previous tick, which is its fallback when the sun is aligned with the drive axis. A parameter update takes effect here, not on a tick.
     name: Reset_Tick_T_Recv_Sync
     type: Tick.T
     kind: recv_sync
