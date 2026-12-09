@@ -98,9 +98,9 @@ package body Component.Css_Weighted_Least_Squares.Implementation is
       end;
    end Tick_T_Recv_Sync;
 
-   -- Discard the prior heading so no rate is produced until two headings have been
-   -- observed again. Called on GNC state change so a heading from the previous state
-   -- is not differenced into a rate.
+   -- Apply any pending parameter update, then discard the prior heading so no rate
+   -- is produced until two headings have been observed again. Called on GNC state
+   -- change so a heading from the previous state is not differenced into a rate.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

@@ -109,8 +109,8 @@ package body Component.Dv_Maneuver.Implementation is
       end;
    end Tick_T_Recv_Sync;
 
-   -- Restart the burn at the next tick. The assembly fires this when the burn is to
-   -- start.
+   -- Apply any pending parameter update, then restart the burn at the next tick.
+   -- The assembly fires this when the burn is to start.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

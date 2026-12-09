@@ -21,7 +21,7 @@ connectors:
   - description: The parameter update connector.
     type: Parameter_Update.T
     kind: modify
-  - description: Re-arm the sun search sequence so the next tick restarts at the first rotation. Must be called on any transition, or re-entrance, to safe state.
+  - description: Apply any pending parameter update, then re-arm the sun search sequence so the next tick restarts at the first rotation. Must be called on any transition, or re-entrance, to safe state.
     name: Reset_Tick_T_Recv_Sync
     type: Tick.T
     kind: recv_sync

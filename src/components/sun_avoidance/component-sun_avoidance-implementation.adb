@@ -80,9 +80,9 @@ package body Component.Sun_Avoidance.Implementation is
          Call_Time  => Arg.Call_Time));
    end Att_Ref_Tick_T_Service;
 
-   -- Discard the planned slew so the next tick plans a new one from the current
-   -- geometry. Must be called on any transition into the guidance mode that uses
-   -- this component.
+   -- Apply any pending parameter update, then discard the planned slew so the
+   -- next tick plans a new one from the current geometry. Must be called on any
+   -- transition into the guidance mode that uses this component.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

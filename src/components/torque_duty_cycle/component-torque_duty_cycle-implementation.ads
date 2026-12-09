@@ -50,8 +50,8 @@ private
    ---------------------------------------
    -- Apply one control period of the duty cycle to the commanded torque.
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
-   -- Restart the duty cycle at the beginning of its on window. The assembly fires
-   -- this on a state change.
+   -- Apply any pending parameter update, then restart the duty cycle at the
+   -- beginning of its on window. The assembly fires this on a state change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

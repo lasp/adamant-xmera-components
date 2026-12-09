@@ -66,8 +66,8 @@ package body Component.Thr_Firing_Schmitt.Implementation is
       Self.Thr_On_Time_Cmd_T_Send (Thr_On_Time_Cmd.C.Pack (Update (Self.Alg, Force_C'Access)));
    end Tick_T_Recv_Sync;
 
-   -- Reset the algorithm's Schmitt-trigger hysteresis state. Called on GNC state
-   -- change.
+   -- Apply any pending parameter update, then reset the algorithm's Schmitt-
+   -- trigger hysteresis state. Called on GNC state change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

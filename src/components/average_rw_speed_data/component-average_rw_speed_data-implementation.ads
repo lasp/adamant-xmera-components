@@ -50,8 +50,9 @@ private
    -- Take the wheel speed measurement of this tick as a sample and publish the averaged
    -- speeds.
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
-   -- Clear the stored samples, so the average starts over from the next sample. The
-   -- assembly fires this on a state change.
+   -- Apply any pending parameter update, then clear the stored samples, so the
+   -- average starts over from the next sample. The assembly fires this on a state
+   -- change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

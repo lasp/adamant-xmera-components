@@ -72,8 +72,9 @@ package body Component.Mrp_Rotation.Implementation is
       return Att_Ref.C.Pack (Mrp_Rotation_Algorithm_C.Update (Self.Alg, Att_Ref_Input => Base_Reference_C'Access));
    end Att_Ref_Tick_T_Service;
 
-   -- Restart the integrated rotation at identity. Called on GNC state change so the
-   -- rotation does not carry over from the previous state.
+   -- Apply any pending parameter update, then restart the integrated rotation at
+   -- identity. Called on GNC state change so the rotation does not carry over from
+   -- the previous state.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

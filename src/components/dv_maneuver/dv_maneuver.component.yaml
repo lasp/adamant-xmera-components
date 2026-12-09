@@ -11,7 +11,7 @@ connectors:
   - description: Advance the burn one step and publish the force command and the burn state.
     type: Tick.T
     kind: recv_sync
-  - description: Restart the burn at the next tick. The assembly fires this when the burn is to start.
+  - description: Apply any pending parameter update, then restart the burn at the next tick. The assembly fires this when the burn is to start.
     name: Reset_Tick_T_Recv_Sync
     type: Tick.T
     kind: recv_sync
