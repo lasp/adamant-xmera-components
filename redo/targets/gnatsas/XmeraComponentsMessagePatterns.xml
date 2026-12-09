@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+
+<!-- This file provides additional GNAT SAS message patterns for the -->
+<!-- components in this repository. It is used in addition to the patterns -->
+<!-- that Adamant provides. -->
+
+<!-- Each rule covers an idiom that every component here follows. The -->
+<!-- components are thin interfaces between Adamant and an algorithm, so the -->
+<!-- same few lines repeat in each of them, and a finding on one of those -->
+<!-- lines has the same answer in every component. -->
+
+<!-- The rules here are meant for this repository only. A project that -->
+<!-- analyzes these components together with its own must limit them to the -->
+<!-- files of this repository when it adds them to its patterns. -->
+
+<!-- For information on how to write these read the documentation here: -->
+<!-- https://docs.adacore.com/live/wave/codepeer/html/codepeer_ug/appendix.html#format-of-messagepatterns-xml-file -->
+
+<Message_Probability_Rules>
+
+<!--1-->
+<!-- A component fetches each data dependency and asserts that it could be -->
+<!-- used. A data dependency that is not available means the component is -->
+<!-- wired incorrectly in the assembly, and the components assert on that by -->
+<!-- design. The analyzer cannot know how the assembly is wired, so it -->
+<!-- reports that the assertion on the result of the generated getter might -->
+<!-- fail. Example: -->
+<!-- low: assertion: requires component.mrp_pd.get_attitude_guidance'Result = Success -->
+<Message_Rule Matching_Probability="SUPPRESSED">
+  <Message_Pattern>
+    <String_Specifier
+      Name_Of_String_Attribute="Check_Kind"
+      String_To_Match="ASSERTION_CHECK">
+    </String_Specifier>
+    <String_Specifier
+      Name_Of_String_Attribute="File"
+      String_To_Match="component-*-implementation.adb">
+    </String_Specifier>
+    <String_Specifier
+      Name_Of_String_Attribute="Text"
+      String_To_Match="*component.*.get_*'Result = Success*">
+    </String_Specifier>
+  </Message_Pattern>
+</Message_Rule>
+
+<!--2-->
+<!-- A data dependency with the wrong identifier or length also means the -->
+<!-- component is wired incorrectly, so the Invalid_Data_Dependency handler -->
+<!-- of every component asserts False by design. The analyzer reports that -->
+<!-- the handler always fails. Example: -->
+<!-- high warning: subp always fails: component.mrp_pd.implementation.invalid_data_dependency#2 always ends with an exception or a non-returning call -->
+<Message_Rule Matching_Probability="SUPPRESSED">
+  <Message_Pattern>
+    <String_Specifier
+      Name_Of_String_Attribute="Check_Kind"
+      String_To_Match="CHECK_FAILS_ON_EVERY_CALL_ERROR">
+    </String_Specifier>
+    <String_Specifier
+      Name_Of_String_Attribute="File"
+      String_To_Match="component-*-implementation.adb">
+    </String_Specifier>
+    <String_Specifier
+      Name_Of_String_Attribute="Text"
+      String_To_Match="*.implementation.invalid_data_dependency*always ends with*">
+    </String_Specifier>
+  </Message_Pattern>
+</Message_Rule>
+
+</Message_Probability_Rules>
