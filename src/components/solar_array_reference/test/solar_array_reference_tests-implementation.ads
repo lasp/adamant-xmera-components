@@ -27,6 +27,9 @@ private
    -- Ensure the mode and angles stay in effect on the ticks that follow their
    -- update, including across a later update of the array axes alone.
    overriding procedure Test_Mode_Retained (Self : in out Instance);
+   -- Ensure an update of the array axes and of the alignment threshold reaches the
+   -- algorithm, with sun tracking ticks whose angle depends on each.
+   overriding procedure Test_Axes_And_Threshold_Updated (Self : in out Instance);
    -- Ensure a staged configuration the algorithm would reject is refused at
    -- validation, whether the rejected value is an array axis, the threshold, or an
    -- angle.

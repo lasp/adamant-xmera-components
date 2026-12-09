@@ -9,6 +9,8 @@ tests:
     description: Ensure the reset connector zeroes the retained reference angle and leaves the configuration in place.
   - name: Test_Mode_Retained
     description: Ensure the mode and angles stay in effect on the ticks that follow their update, including across a later update of the array axes alone.
+  - name: Test_Axes_And_Threshold_Updated
+    description: Ensure an update of the array axes and of the alignment threshold reaches the algorithm, with sun tracking ticks whose angle depends on each.
   - name: Test_Invalid_Parameter
     description: Ensure a staged configuration the algorithm would reject is refused at validation, whether the rejected value is an array axis, the threshold, or an angle.
   - name: Test_Angle_Range

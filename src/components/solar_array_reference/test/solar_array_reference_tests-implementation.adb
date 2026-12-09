@@ -46,14 +46,14 @@ package body Solar_Array_Reference_Tests.Implementation is
    -- Helpers:
    -------------------------------------------------------------------------
 
-   -- Stage and apply the axes and the alignment threshold. The array axes are the
-   -- same in every case.
-   procedure Apply_Configuration (Self : in out Instance; Threshold : in Packed_F32.T) is
+   -- Stage and apply the axes and the alignment threshold. The array axes are those
+   -- of the Python reference test unless a case gives its own.
+   procedure Apply_Configuration (Self : in out Instance; Threshold : in Packed_F32.T; Drive : in Packed_F32x3.T := Drive_Axis; Normal : in Packed_F32x3.T := Surface_Normal) is
       T : Component.Solar_Array_Reference.Implementation.Tester.Instance_Access renames Self.Tester;
       Params : Solar_Array_Reference_Parameters.Instance;
    begin
-      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Drive_Axis (Drive_Axis)), Success);
-      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Surface_Normal (Surface_Normal)), Success);
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Drive_Axis (Drive)), Success);
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Surface_Normal (Normal)), Success);
       Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Alignment_Threshold (Threshold)), Success);
       Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Success);
       Parameter_Update_Status_Assert.Eq (T.Update_Parameters, Success);
@@ -207,7 +207,7 @@ package body Solar_Array_Reference_Tests.Implementation is
       Set_Tick_And_Check (Self, 4, Specified_Angle, 0.5, 0.3, Reference_A, Sun_Z, 0.5);
       Set_Tick_And_Check (Self, 5, Specified_Angle, -2.0, 2.0, Reference_A, Sun_Z, -2.0);
 
-      -- Setting the mode resets the algorithm, which zeroes the retained angle, so the
+      -- The mode is applied by a reset, which also zeroes the retained angle, so the
       -- aligned sun falls back to zero rather than to the specified angle:
       Set_Tick_And_Check (Self, 6, Auto_Track, 0.0, 0.0, Zero_Reference, Drive_Axis, 0.0);
    end Test_Tracking_Mode_Variants;
@@ -251,6 +251,30 @@ package body Solar_Array_Reference_Tests.Implementation is
       Apply_Configuration (Self, Threshold => (Value => 0.2));
       Send_Tick_And_Check (Self, 3, Reference_A, Sun_Z, 0.5);
    end Test_Mode_Retained;
+
+   -- The array axes and the alignment threshold are the defaults of the component
+   -- in every other test, so run sun tracking ticks with each of them changed. The
+   -- expected angles are computed from the same model as the cases of Test.
+   overriding procedure Test_Axes_And_Threshold_Updated (Self : in out Instance) is
+   begin
+      -- With the threshold of the other tests the second reference tracks the sun,
+      -- which is 0.2419 rad from the drive axis:
+      Apply_Configuration (Self, Threshold => Alignment_Threshold);
+      Set_Tick_And_Check (Self, 1, Auto_Track, 0.0, 0.0, Reference_A, Sun_Z, 0.2144368067);
+      Send_Tick_And_Check (Self, 2, Reference_B, Sun_Z, -1.0129138132);
+
+      -- With the threshold raised above that angle, the reference holds the angle of
+      -- the previous tick there instead:
+      Apply_Configuration (Self, Threshold => (Value => 0.3));
+      Send_Tick_And_Check (Self, 3, Reference_A, Sun_Z, 0.2144368067);
+      Send_Tick_And_Check (Self, 4, Reference_B, Sun_Z, 0.2144368067);
+
+      -- With the drive axis along body z and the surface normal along body x, the
+      -- same references and sun directions give different angles:
+      Apply_Configuration (Self, Threshold => Alignment_Threshold, Drive => [0.0, 0.0, 1.0], Normal => [1.0, 0.0, 0.0]);
+      Send_Tick_And_Check (Self, 5, Reference_A, Sun_X, 0.1500421210);
+      Send_Tick_And_Check (Self, 6, Reference_B, Sun_Z, 0.1298655496);
+   end Test_Axes_And_Threshold_Updated;
 
    -- The algorithm requires unit and orthogonal array axes, an alignment threshold
    -- in [1e-3, pi/2], and angles in [-pi, pi]. Validation is the only guard keeping a
