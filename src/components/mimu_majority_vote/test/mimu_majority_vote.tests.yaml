@@ -9,3 +9,5 @@ tests:
     description: Test that an out-of-range parameter is rejected by the config validator.
   - name: Test_Fault_Persistence
     description: Test that each vote confirms its fault at its own persistence limit and that a parameter update clears the counters.
+  - name: Test_Invalid_Data_Dependency
+    description: Ensure a data dependency with the wrong identifier is treated as a wiring defect and fails the tick's assertion.

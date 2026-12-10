@@ -2,6 +2,8 @@
 -- Ephemerides_Recenter Tests Body
 --------------------------------------------------------------------------------
 
+with Ada.Assertions;
+with AUnit.Assertions;
 with Basic_Assertions; use Basic_Assertions;
 with Interfaces;
 with Packed_F64x3;
@@ -130,5 +132,21 @@ package body Ephemerides_Recenter_Tests.Implementation is
          Packed_F64x3_Assert.Eq (Output.Velocity, [10.5, 1.8, -8.9], Epsilon => Eps_Rv);
       end;
    end Test;
+
+   -- Ensure a data dependency with the wrong identifier is treated as a wiring
+   -- defect and fails the tick's assertion.
+   overriding procedure Test_Invalid_Data_Dependency (Self : in out Instance) is
+      T : Component.Ephemerides_Recenter.Implementation.Tester.Instance_Access renames Self.Tester;
+   begin
+      T.Data_Dependency_Return_Id_Override := 999;
+      begin
+         T.Tick_T_Send ((Time => T.System_Time, Count => 0));
+         AUnit.Assertions.Assert (False, "A dependency with the wrong identifier should have failed an assertion.");
+      exception
+         when Ada.Assertions.Assertion_Error =>
+            null; -- Expected.
+      end;
+      Natural_Assert.Eq (T.Data_Product_T_Recv_Sync_History.Get_Count, 0);
+   end Test_Invalid_Data_Dependency;
 
 end Ephemerides_Recenter_Tests.Implementation;

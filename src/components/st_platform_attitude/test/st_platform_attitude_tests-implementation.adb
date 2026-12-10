@@ -2,6 +2,8 @@
 -- St_Platform_Attitude Tests Body
 --------------------------------------------------------------------------------
 
+with Ada.Assertions;
+with AUnit.Assertions;
 with Interfaces; use Interfaces;
 with Basic_Assertions; use Basic_Assertions;
 with Non_Finite_Staging;
@@ -215,5 +217,21 @@ package body St_Platform_Attitude_Tests.Implementation is
       Parameter_Update_Status_Assert.Eq (T.Update_Parameters, Success);
       T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
    end Test_Invalid_Parameter;
+
+   -- Ensure a data dependency with the wrong identifier is treated as a wiring
+   -- defect and fails the tick's assertion.
+   overriding procedure Test_Invalid_Data_Dependency (Self : in out Instance) is
+      T : Component.St_Platform_Attitude.Implementation.Tester.Instance_Access renames Self.Tester;
+   begin
+      T.Data_Dependency_Return_Id_Override := 999;
+      begin
+         T.Tick_T_Send ((Time => T.System_Time, Count => 0));
+         AUnit.Assertions.Assert (False, "A dependency with the wrong identifier should have failed an assertion.");
+      exception
+         when Ada.Assertions.Assertion_Error =>
+            null; -- Expected.
+      end;
+      Natural_Assert.Eq (T.Star_Tracker_Body_Attitude_History.Get_Count, 0);
+   end Test_Invalid_Data_Dependency;
 
 end St_Platform_Attitude_Tests.Implementation;

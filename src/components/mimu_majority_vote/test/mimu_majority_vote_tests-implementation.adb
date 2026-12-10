@@ -2,6 +2,8 @@
 -- Mimu_Majority_Vote Tests Body
 --------------------------------------------------------------------------------
 
+with Ada.Assertions;
+with AUnit.Assertions;
 with Basic_Assertions; use Basic_Assertions;
 with Packed_F32x3.Assertion; use Packed_F32x3.Assertion;
 with Packed_Bool_X3.Assertion; use Packed_Bool_X3.Assertion;
@@ -317,5 +319,21 @@ package body Mimu_Majority_Vote_Tests.Implementation is
       Boolean_Assert.Eq (Gyro.Fault_Detected, False);
       Packed_Bool_X3_Assert.Eq (Gyro.Imu_Valid, [True, True, True]);
    end Test_Fault_Persistence;
+
+   -- Ensure a data dependency with the wrong identifier is treated as a wiring
+   -- defect and fails the tick's assertion.
+   overriding procedure Test_Invalid_Data_Dependency (Self : in out Instance) is
+      T : Component.Mimu_Majority_Vote.Implementation.Tester.Instance_Access renames Self.Tester;
+   begin
+      T.Data_Dependency_Return_Id_Override := 999;
+      begin
+         T.Tick_T_Send ((Time => T.System_Time, Count => 0));
+         AUnit.Assertions.Assert (False, "A dependency with the wrong identifier should have failed an assertion.");
+      exception
+         when Ada.Assertions.Assertion_Error =>
+            null; -- Expected.
+      end;
+      Natural_Assert.Eq (T.Data_Product_T_Recv_Sync_History.Get_Count, 0);
+   end Test_Invalid_Data_Dependency;
 
 end Mimu_Majority_Vote_Tests.Implementation;

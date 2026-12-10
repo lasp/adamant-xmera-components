@@ -31,6 +31,9 @@ private
    overriding procedure Test_Parameter_Update (Self : in out Instance);
    -- A configuration the algorithm rejects is refused at parameter staging.
    overriding procedure Test_Invalid_Parameter (Self : in out Instance);
+   -- Ensure a data dependency with the wrong identifier is treated as a wiring
+   -- defect and fails the tick's assertion.
+   overriding procedure Test_Invalid_Data_Dependency (Self : in out Instance);
 
    -- Test data and state:
    type Instance is new Thrust_Mapping_Tests.Base_Instance with record
