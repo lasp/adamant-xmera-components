@@ -120,12 +120,15 @@ package body Component.Sunline_Filter.Implementation is
       -- new is decided below from its timestamp. Not_Available and Error indicate
       -- that this component is not wired up correctly in the algorithm execution
       -- order. That should never happen, so we assert.
-      Body_Rate : Packed_F32x3.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Body_Rate : Packed_F32x3.T := [0.0, 0.0, 0.0];
       Body_Rate_Time : Sys_Time.T;
       Body_Rate_Status : constant Data_Dependency_Status.E :=
          Self.Get_Body_Rate (Value => Body_Rate, Timestamp => Body_Rate_Time, Stale_Reference => Arg.Current_Tick.Time);
       pragma Assert (Body_Rate_Status = Success or else Body_Rate_Status = Stale);
-      Css : Css_Sensor_Values.T;
+      Css : Css_Sensor_Values.T := (Data => [others => 0.0]);
       Css_Time : Sys_Time.T;
       Css_Status : constant Data_Dependency_Status.E :=
          Self.Get_Css_Cosines (Value => Css, Timestamp => Css_Time, Stale_Reference => Arg.Current_Tick.Time);

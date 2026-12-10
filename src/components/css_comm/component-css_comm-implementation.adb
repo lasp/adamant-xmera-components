@@ -50,7 +50,10 @@ package body Component.Css_Comm.Implementation is
       -- mismatch) indicate an assembly/configuration defect, so we assert.
       -- (Error additionally trips Invalid_Data_Dependency below before
       -- returning.)
-      Css_Adc_Input : Css_Array_Adc_8.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Css_Adc_Input : Css_Array_Adc_8.T := (Adc_Value => [others => 0]);
       Css_Input_Time : Sys_Time.T;
       Css_Input_Status : constant Data_Product_Enums.Data_Dependency_Status.E :=
          Self.Get_Css_Sensor_Input (Value => Css_Adc_Input, Timestamp => Css_Input_Time, Stale_Reference => Arg.Time);

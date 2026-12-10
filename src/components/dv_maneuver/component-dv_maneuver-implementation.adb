@@ -85,7 +85,10 @@ package body Component.Dv_Maneuver.Implementation is
       -- The accumulated delta-V is produced every tick, earlier in the same tick, so
       -- any other status indicates that this component is not wired up correctly in
       -- the algorithm execution order. That should never happen, so we assert.
-      Delta_V : Packed_F32x3.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Delta_V : Packed_F32x3.T := [0.0, 0.0, 0.0];
       Delta_V_Status : constant Data_Dependency_Status.E :=
          Self.Get_Accumulated_Delta_V (Value => Delta_V, Stale_Reference => Arg.Time);
       pragma Assert (Delta_V_Status = Success);

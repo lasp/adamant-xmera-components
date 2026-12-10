@@ -41,7 +41,15 @@ package body Component.Mrp_Pd.Implementation is
       -- component earlier in the same tick, so it is fresh by construction. Any
       -- status other than Success means this component is not wired up correctly in
       -- the algorithm execution order, so we assert.
-      Attitude_Guidance_Dep : Att_Guid.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Attitude_Guidance_Dep : Att_Guid.T := (
+         Sigma_Br => [0.0, 0.0, 0.0],
+         Omega_Br_B => [0.0, 0.0, 0.0],
+         Omega_Rn_B => [0.0, 0.0, 0.0],
+         Domega_Rn_B => [0.0, 0.0, 0.0]
+      );
       Attitude_Guidance_Status : constant Data_Product_Enums.Data_Dependency_Status.E :=
          Self.Get_Attitude_Guidance (Value => Attitude_Guidance_Dep, Stale_Reference => Arg.Time);
       pragma Assert (Attitude_Guidance_Status = Success);

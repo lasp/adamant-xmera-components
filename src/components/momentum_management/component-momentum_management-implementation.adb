@@ -97,7 +97,10 @@ package body Component.Momentum_Management.Implementation is
       -- The wheel speeds are published every tick upstream of this component, so any
       -- other status indicates that this component is not wired up correctly in the
       -- algorithm execution order. That should never happen, so we assert.
-      Speeds : Rwa_Speeds.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Speeds : Rwa_Speeds.T := (Rwa_1 => 0.0, Rwa_2 => 0.0, Rwa_3 => 0.0, Rwa_4 => 0.0);
       Speeds_Status : constant Data_Dependency_Status.E :=
          Self.Get_Wheel_Speeds (Value => Speeds, Stale_Reference => Arg.Time);
       pragma Assert (Speeds_Status = Success);

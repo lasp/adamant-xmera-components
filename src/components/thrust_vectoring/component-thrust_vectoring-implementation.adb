@@ -48,7 +48,10 @@ package body Component.Thrust_Vectoring.Implementation is
       -- The torque request is produced by the control law earlier in the same tick,
       -- so any other status indicates that this component is not wired up correctly in
       -- the algorithm execution order. That should never happen, so we assert.
-      Torque : Cmd_Torque_Body.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Torque : Cmd_Torque_Body.T := (Torque_Request_Body => [0.0, 0.0, 0.0]);
       Torque_Status : constant Data_Dependency_Status.E :=
          Self.Get_Torque_Request (Value => Torque, Stale_Reference => Arg.Time);
       pragma Assert (Torque_Status = Success);

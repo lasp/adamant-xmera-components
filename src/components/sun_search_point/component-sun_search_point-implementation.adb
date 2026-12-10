@@ -53,17 +53,20 @@ package body Component.Sun_Search_Point.Implementation is
       -- All return values besides Success indicate that this component is not
       -- wired up correctly in the algorithm execution order and received errant,
       -- stale, or no data. This should never happen, so we assert.
-      Omega_Bn_B : Packed_F32x3.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Omega_Bn_B : Packed_F32x3.T := [0.0, 0.0, 0.0];
       Omega_Bn_B_Status : constant Data_Dependency_Status.E :=
          Self.Get_Omega_Bn_B (Value => Omega_Bn_B, Stale_Reference => Arg.Time);
       pragma Assert (Omega_Bn_B_Status = Success);
 
-      R_Hat_Sb_B : Packed_F32x3.T;
+      R_Hat_Sb_B : Packed_F32x3.T := [0.0, 0.0, 0.0];
       R_Hat_Sb_B_Status : constant Data_Dependency_Status.E :=
          Self.Get_R_Hat_Sb_B (Value => R_Hat_Sb_B, Stale_Reference => Arg.Time);
       pragma Assert (R_Hat_Sb_B_Status = Success);
 
-      Css_Count : Packed_U32.T;
+      Css_Count : Packed_U32.T := (Value => 0);
       Css_Count_Status : constant Data_Dependency_Status.E :=
          Self.Get_Num_Css_Viewing_Sun (Value => Css_Count, Stale_Reference => Arg.Time);
       pragma Assert (Css_Count_Status = Success);

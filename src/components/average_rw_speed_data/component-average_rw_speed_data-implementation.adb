@@ -42,7 +42,10 @@ package body Component.Average_Rw_Speed_Data.Implementation is
       -- earlier in the same tick, and stamped with the time of the measurement. Any
       -- other status indicates that this component is not wired up correctly in the
       -- algorithm execution order. That should never happen, so we assert.
-      Speeds : Rwa_Speeds.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Speeds : Rwa_Speeds.T := (Rwa_1 => 0.0, Rwa_2 => 0.0, Rwa_3 => 0.0, Rwa_4 => 0.0);
       Speeds_Time : Sys_Time.T;
       Speeds_Status : constant Data_Dependency_Status.E :=
          Self.Get_Wheel_Speeds (Value => Speeds, Timestamp => Speeds_Time, Stale_Reference => Arg.Time);

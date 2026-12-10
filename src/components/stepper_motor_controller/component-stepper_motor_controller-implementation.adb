@@ -48,7 +48,10 @@ package body Component.Stepper_Motor_Controller.Implementation is
       -- Not_Available or Error indicates the component is not wired up
       -- correctly in the algorithm execution order. This should never happen,
       -- so we assert.
-      Motor_State : Stepper_Motor_State.T;
+      --
+      -- Start at zero and Stationary so each value is defined even when its
+      -- fetch does not write it.
+      Motor_State : Stepper_Motor_State.T := (Current_Position => 0, Is_Moving => Stepper_Enums.Motion_Status.Stationary);
       Motor_State_Status : constant Data_Dependency_Status.E :=
          Self.Get_Motor_State (Value => Motor_State, Stale_Reference => Arg.Time);
       pragma Assert (Motor_State_Status in Success | Stale);
@@ -58,7 +61,7 @@ package body Component.Stepper_Motor_Controller.Implementation is
       -- product is stale is the intended behavior. The producer seeds an
       -- initial value at Set_Up; only Not_Available or Error indicates a
       -- wiring defect.
-      Reference_Angle : Packed_F32.T;
+      Reference_Angle : Packed_F32.T := (Value => 0.0);
       Reference_Angle_Status : constant Data_Dependency_Status.E :=
          Self.Get_Reference_Angle (Value => Reference_Angle, Stale_Reference => Arg.Time);
       pragma Assert (Reference_Angle_Status in Success | Stale);

@@ -76,7 +76,10 @@ package body Component.Gimbal_Angles_To_Motor_Angles.Implementation is
       -- in the same tick, so any other status indicates that this component is not
       -- wired up correctly in the algorithm execution order. That should never happen,
       -- so we assert.
-      Gimbal : Gimbal_Angles.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Gimbal : Gimbal_Angles.T := (Gimbal_Angle_1 => 0.0, Gimbal_Angle_2 => 0.0);
       Gimbal_Status : constant Data_Dependency_Status.E :=
          Self.Get_Gimbal_Command (Value => Gimbal, Stale_Reference => Arg.Time);
       pragma Assert (Gimbal_Status = Success);

@@ -62,11 +62,14 @@ package body Component.Triad.Implementation is
       -- Both directions are produced earlier in the same tick, so any other status
       -- indicates that this component is not wired up correctly in the algorithm
       -- execution order. That should never happen, so we assert.
-      Sun_Direction : Packed_F32x3.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Sun_Direction : Packed_F32x3.T := [0.0, 0.0, 0.0];
       Sun_Direction_Status : constant Data_Dependency_Status.E :=
          Self.Get_Sun_Direction_Inertial (Value => Sun_Direction, Stale_Reference => Arg.Time);
       pragma Assert (Sun_Direction_Status = Success);
-      Thrust_Direction : Packed_F32x3.T;
+      Thrust_Direction : Packed_F32x3.T := [0.0, 0.0, 0.0];
       Thrust_Direction_Status : constant Data_Dependency_Status.E :=
          Self.Get_Thrust_Direction_Body (Value => Thrust_Direction, Stale_Reference => Arg.Time);
       pragma Assert (Thrust_Direction_Status = Success);

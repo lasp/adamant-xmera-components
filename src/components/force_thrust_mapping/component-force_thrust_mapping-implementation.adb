@@ -77,7 +77,10 @@ package body Component.Force_Thrust_Mapping.Implementation is
       -- chain, upstream of this component. Any other status indicates a wiring or
       -- execution-order defect, so we assert; the stale check is the
       -- integration-order alarm.
-      Force_Dep : Cmd_Force_Body.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Force_Dep : Cmd_Force_Body.T := (Force_Request_Body => [0.0, 0.0, 0.0]);
       Force_Status : constant Data_Product_Enums.Data_Dependency_Status.E :=
          Self.Get_Requested_Force (Value => Force_Dep, Stale_Reference => Arg.Time);
       pragma Assert (Force_Status = Success);
