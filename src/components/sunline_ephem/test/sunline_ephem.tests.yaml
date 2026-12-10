@@ -3,3 +3,5 @@ description: This is a unit test suite for the Sunline Ephem component
 tests:
   - name: Test
     description: Run algorithm to ensure integration is sound.
+  - name: Test_Invalid_Data_Dependency
+    description: Ensure a data dependency with the wrong identifier is treated as a wiring defect and fails the tick's assertion.

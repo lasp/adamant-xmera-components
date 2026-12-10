@@ -23,6 +23,9 @@ private
    -- Test that each vote confirms its fault at its own persistence limit and that
    -- a parameter update clears the counters.
    overriding procedure Test_Fault_Persistence (Self : in out Instance);
+   -- Ensure a data dependency with the wrong identifier is treated as a wiring
+   -- defect and fails the tick's assertion.
+   overriding procedure Test_Invalid_Data_Dependency (Self : in out Instance);
 
    -- Test data and state:
    type Instance is new Mimu_Majority_Vote_Tests.Base_Instance with record

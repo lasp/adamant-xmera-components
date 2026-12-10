@@ -2,6 +2,8 @@
 -- Sunline_Ephem Tests Body
 --------------------------------------------------------------------------------
 
+with Ada.Assertions;
+with AUnit.Assertions;
 with Basic_Assertions; use Basic_Assertions;
 with Packed_F64x3;
 with Packed_F32x3.Assertion; use Packed_F32x3.Assertion;
@@ -115,5 +117,21 @@ package body Sunline_Ephem_Tests.Implementation is
          );
       end loop;
    end Test;
+
+   -- Ensure a data dependency with the wrong identifier is treated as a wiring
+   -- defect and fails the tick's assertion.
+   overriding procedure Test_Invalid_Data_Dependency (Self : in out Instance) is
+      T : Component.Sunline_Ephem.Implementation.Tester.Instance_Access renames Self.Tester;
+   begin
+      T.Data_Dependency_Return_Id_Override := 999;
+      begin
+         T.Tick_T_Send ((Time => T.System_Time, Count => 0));
+         AUnit.Assertions.Assert (False, "A dependency with the wrong identifier should have failed an assertion.");
+      exception
+         when Ada.Assertions.Assertion_Error =>
+            null; -- Expected.
+      end;
+      Natural_Assert.Eq (T.Data_Product_T_Recv_Sync_History.Get_Count, 0);
+   end Test_Invalid_Data_Dependency;
 
 end Sunline_Ephem_Tests.Implementation;

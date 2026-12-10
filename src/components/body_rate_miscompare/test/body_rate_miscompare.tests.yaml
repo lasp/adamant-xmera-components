@@ -13,3 +13,5 @@ tests:
     description: Verify a malformed command is rejected and reported via the Invalid_Command_Received event.
   - name: Test_Invalid_Parameter
     description: Ensure staged parameter values the algorithm would reject are refused at validation.
+  - name: Test_Invalid_Data_Dependency
+    description: Ensure a data dependency with the wrong identifier is treated as a wiring defect and fails the tick's assertion.

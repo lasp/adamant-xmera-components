@@ -3,3 +3,5 @@ description: This is a unit test suite for the Ephemerides Recenter component
 tests:
   - name: Test
     description: Run the algorithm to ensure integration is sound.
+  - name: Test_Invalid_Data_Dependency
+    description: Ensure a data dependency with the wrong identifier is treated as a wiring defect and fails the tick's assertion.

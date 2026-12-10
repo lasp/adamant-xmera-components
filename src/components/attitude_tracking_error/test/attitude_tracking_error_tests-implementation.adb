@@ -2,6 +2,8 @@
 -- Attitude_Tracking_Error Tests Body
 --------------------------------------------------------------------------------
 
+with Ada.Assertions;
+with AUnit.Assertions;
 with Basic_Assertions; use Basic_Assertions;
 with Att_Guid.Assertion; use Att_Guid.Assertion;
 
@@ -67,5 +69,21 @@ package body Attitude_Tracking_Error_Tests.Implementation is
          Domega_Rn_B => [-0.0238862, -0.028356, 0.0451485]
       ), Epsilon => 0.001);
    end Test;
+
+   -- Ensure a data dependency with the wrong identifier is treated as a wiring
+   -- defect and fails the tick's assertion.
+   overriding procedure Test_Invalid_Data_Dependency (Self : in out Instance) is
+      T : Component.Attitude_Tracking_Error.Implementation.Tester.Instance_Access renames Self.Tester;
+   begin
+      T.Data_Dependency_Return_Id_Override := 999;
+      begin
+         T.Tick_T_Send ((Time => T.System_Time, Count => 0));
+         AUnit.Assertions.Assert (False, "A dependency with the wrong identifier should have failed an assertion.");
+      exception
+         when Ada.Assertions.Assertion_Error =>
+            null; -- Expected.
+      end;
+      Natural_Assert.Eq (T.Attitude_Guidance_History.Get_Count, 0);
+   end Test_Invalid_Data_Dependency;
 
 end Attitude_Tracking_Error_Tests.Implementation;
