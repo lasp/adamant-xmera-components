@@ -73,7 +73,13 @@ package body Component.Solar_Array_Reference.Implementation is
       -- from the reference record, straight from the packed field the shim needs.
       if Self.Mode.Value = Tracking_Mode.Auto_Track then
          declare
-            Reference : Att_Ref.T;
+            -- Start at zero, like the two vectors above, so the value is defined
+            -- even when the fetch does not write it.
+            Reference : Att_Ref.T := (
+               Sigma_Rn => [0.0, 0.0, 0.0],
+               Omega_Rn_N => [0.0, 0.0, 0.0],
+               Domega_Rn_N => [0.0, 0.0, 0.0]
+            );
             Reference_Status : constant Data_Dependency_Status.E :=
                Self.Get_Attitude_Reference (Value => Reference, Stale_Reference => Arg.Time);
             pragma Assert (Reference_Status = Success);
