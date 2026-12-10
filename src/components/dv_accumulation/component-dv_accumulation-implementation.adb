@@ -64,9 +64,9 @@ package body Component.Dv_Accumulation.Implementation is
       ));
    end Tick_T_Recv_Sync;
 
-   -- Zero the accumulated delta-V and start a new accumulation window at the next
-   -- tick. The assembly fires this when a burn is set up, before the burn executor is
-   -- started.
+   -- Apply any pending parameter update, then zero the accumulated delta-V and start
+   -- a new accumulation window at the next tick. The assembly fires this when a burn
+   -- is set up, before the burn executor is started.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

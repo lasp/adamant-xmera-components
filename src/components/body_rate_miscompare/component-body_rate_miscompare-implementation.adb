@@ -101,7 +101,8 @@ package body Component.Body_Rate_Miscompare.Implementation is
       Self.Process_Parameter_Update (Arg);
    end Parameter_Update_T_Modify;
 
-   -- Reset the algorithm's fault persistence state. Called on GNC state change.
+   -- Apply any pending parameter update, then reset the algorithm's fault
+   -- persistence state. Called on GNC state change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

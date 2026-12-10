@@ -60,8 +60,9 @@ private
    ---------------------------------------
    -- Run the algorithm up to the current time.
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
-   -- Zero the integral of the momentum difference. Called on GNC state change so the
-   -- integral does not carry over from the previous state.
+   -- Apply any pending parameter update, then zero the integral of the momentum
+   -- difference. Called on GNC state change so the integral does not carry over from
+   -- the previous state.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

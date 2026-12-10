@@ -52,8 +52,8 @@ private
    ---------------------------------------
    -- Run the algorithm up to the current time.
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
-   -- Reset the algorithm's Schmitt-trigger hysteresis state. Called on GNC state
-   -- change.
+   -- Apply any pending parameter update, then reset the algorithm's Schmitt-
+   -- trigger hysteresis state. Called on GNC state change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

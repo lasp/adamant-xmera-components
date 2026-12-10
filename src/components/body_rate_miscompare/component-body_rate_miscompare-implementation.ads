@@ -54,7 +54,8 @@ private
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);
-   -- Reset the algorithm's fault persistence state. Called on GNC state change.
+   -- Apply any pending parameter update, then reset the algorithm's fault
+   -- persistence state. Called on GNC state change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- This is the command receive connector.
    overriding procedure Command_T_Recv_Sync (Self : in out Instance; Arg : in Command.T);

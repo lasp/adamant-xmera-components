@@ -12,7 +12,7 @@ connectors:
     type: Att_Ref_Tick.T
     return_type: Att_Ref.T
     kind: service
-  - description: Restart the integrated rotation at identity. Called on GNC state change so the rotation does not carry over from the previous state.
+  - description: Apply any pending parameter update, then restart the integrated rotation at identity. Called on GNC state change so the rotation does not carry over from the previous state.
     name: Reset_Tick_T_Recv_Sync
     type: Tick.T
     kind: recv_sync

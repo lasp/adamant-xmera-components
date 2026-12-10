@@ -98,8 +98,9 @@ package body Component.Sun_Search_Point.Implementation is
       Self.Process_Parameter_Update (Arg);
    end Parameter_Update_T_Modify;
 
-   -- Re-arm the sun search sequence so the next tick restarts at the first rotation.
-   -- Must be called on any transition, or re-entrance, to safe state.
+   -- Apply any pending parameter update, then re-arm the sun search sequence so the
+   -- next tick restarts at the first rotation. Must be called on any transition, or
+   -- re-entrance, to safe state.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

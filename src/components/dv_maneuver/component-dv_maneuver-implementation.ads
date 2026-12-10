@@ -67,8 +67,8 @@ private
    ---------------------------------------
    -- Advance the burn one step and publish the force command and the burn state.
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
-   -- Restart the burn at the next tick. The assembly fires this when the burn is to
-   -- start.
+   -- Apply any pending parameter update, then restart the burn at the next tick.
+   -- The assembly fires this when the burn is to start.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

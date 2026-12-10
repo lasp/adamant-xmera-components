@@ -52,9 +52,9 @@ private
    -- Adjust the attitude reference in the argument away from the sun, at the tick in
    -- the argument, and return the result.
    overriding function Att_Ref_Tick_T_Service (Self : in out Instance; Arg : in Att_Ref_Tick.T) return Att_Ref.T;
-   -- Discard the planned slew so the next tick plans a new one from the current
-   -- geometry. Must be called on any transition into the guidance mode that uses
-   -- this component.
+   -- Apply any pending parameter update, then discard the planned slew so the
+   -- next tick plans a new one from the current geometry. Must be called on any
+   -- transition into the guidance mode that uses this component.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

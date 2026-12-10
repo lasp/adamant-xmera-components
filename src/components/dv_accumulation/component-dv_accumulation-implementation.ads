@@ -63,9 +63,9 @@ private
    ---------------------------------------
    -- Integrate the acceleration of this tick and publish the accumulated delta-V.
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
-   -- Zero the accumulated delta-V and start a new accumulation window at the next
-   -- tick. The assembly fires this when a burn is set up, before the burn executor
-   -- is started.
+   -- Apply any pending parameter update, then zero the accumulated delta-V and
+   -- start a new accumulation window at the next tick. The assembly fires this
+   -- when a burn is set up, before the burn executor is started.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);

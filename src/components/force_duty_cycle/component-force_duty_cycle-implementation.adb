@@ -59,8 +59,8 @@ package body Component.Force_Duty_Cycle.Implementation is
       ));
    end Tick_T_Recv_Sync;
 
-   -- Restart the duty cycle at the beginning of its on window. The assembly fires
-   -- this on a state change.
+   -- Apply any pending parameter update, then restart the duty cycle at the
+   -- beginning of its on window. The assembly fires this on a state change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

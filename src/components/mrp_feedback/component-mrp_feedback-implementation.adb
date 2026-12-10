@@ -133,8 +133,9 @@ package body Component.Mrp_Feedback.Implementation is
       end;
    end Tick_T_Recv_Sync;
 
-   -- Zero the integral of the attitude error. Called on GNC state change so the
-   -- integral does not carry over from the previous state.
+   -- Apply any pending parameter update, then zero the integral of the attitude
+   -- error. Called on GNC state change so the integral does not carry over from
+   -- the previous state.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin

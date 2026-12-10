@@ -53,8 +53,9 @@ private
    overriding procedure Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);
-   -- Re-arm the sun search sequence so the next tick restarts at the first rotation.
-   -- Must be called on any transition, or re-entrance, to safe state.
+   -- Apply any pending parameter update, then re-arm the sun search sequence so the
+   -- next tick restarts at the first rotation. Must be called on any transition, or
+   -- re-entrance, to safe state.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
 
    ---------------------------------------

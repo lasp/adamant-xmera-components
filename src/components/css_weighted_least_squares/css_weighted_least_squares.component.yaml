@@ -11,7 +11,7 @@ connectors:
   - description: Run the algorithm up to the current time.
     type: Tick.T
     kind: recv_sync
-  - description: Discard the prior heading so no rate is produced until two headings have been observed again. Called on GNC state change so a heading from the previous state is not differenced into a rate.
+  - description: Apply any pending parameter update, then discard the prior heading so no rate is produced until two headings have been observed again. Called on GNC state change so a heading from the previous state is not differenced into a rate.
     name: Reset_Tick_T_Recv_Sync
     type: Tick.T
     kind: recv_sync
