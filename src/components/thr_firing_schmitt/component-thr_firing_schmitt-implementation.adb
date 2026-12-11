@@ -51,7 +51,10 @@ package body Component.Thr_Firing_Schmitt.Implementation is
       -- All return values besides Success indicate that this component is not
       -- wired up correctly in the algorithm execution order and received errant,
       -- stale, or no data. This should never happen, so we assert.
-      Force_Dep : Thr_Force_Cmd.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Force_Dep : Thr_Force_Cmd.T := (Thr_Force => [others => 0.0]);
       Force_Status : constant Data_Dependency_Status.E :=
          Self.Get_Thruster_Force_Cmd (Value => Force_Dep, Stale_Reference => Arg.Time);
       pragma Assert (Force_Status = Success);

@@ -72,7 +72,10 @@ package body Component.Css_Weighted_Least_Squares.Implementation is
       -- fitted like a fresh one; the estimate carries the tick time, and the age of the
       -- underlying sample is visible on the css_comm product. Not_Available and Error
       -- mean this component is not wired up correctly, so we assert.
-      Readings : Css_Sensor_Values.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Readings : Css_Sensor_Values.T := (Data => [others => 0.0]);
       Readings_Status : constant Data_Dependency_Status.E :=
          Self.Get_Css_Sensor_Input (Value => Readings, Stale_Reference => Arg.Time);
       pragma Assert (Readings_Status = Success or else Readings_Status = Stale);

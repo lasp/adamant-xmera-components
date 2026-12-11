@@ -64,15 +64,27 @@ package body Component.Mimu_Majority_Vote.Implementation is
       -- All return values besides Success indicate that this component is not
       -- wired up correctly in the algorithm execution order and received errant,
       -- stale, or no data. This should never happen, so we assert.
-      Imu_1_T : Averaged_Imu_Data.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Imu_1_T : Averaged_Imu_Data.T := (
+         Accel_Body => [0.0, 0.0, 0.0],
+         Ang_Vel_Body => [0.0, 0.0, 0.0]
+      );
       Imu_1_Status : constant Data_Dependency_Status.E :=
          Self.Get_Imu_1_Body (Value => Imu_1_T, Stale_Reference => Arg.Time);
       pragma Assert (Imu_1_Status = Success);
-      Imu_2_T : Averaged_Imu_Data.T;
+      Imu_2_T : Averaged_Imu_Data.T := (
+         Accel_Body => [0.0, 0.0, 0.0],
+         Ang_Vel_Body => [0.0, 0.0, 0.0]
+      );
       Imu_2_Status : constant Data_Dependency_Status.E :=
          Self.Get_Imu_2_Body (Value => Imu_2_T, Stale_Reference => Arg.Time);
       pragma Assert (Imu_2_Status = Success);
-      Imu_3_T : Averaged_Imu_Data.T;
+      Imu_3_T : Averaged_Imu_Data.T := (
+         Accel_Body => [0.0, 0.0, 0.0],
+         Ang_Vel_Body => [0.0, 0.0, 0.0]
+      );
       Imu_3_Status : constant Data_Dependency_Status.E :=
          Self.Get_Imu_3_Body (Value => Imu_3_T, Stale_Reference => Arg.Time);
       pragma Assert (Imu_3_Status = Success);

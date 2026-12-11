@@ -49,11 +49,19 @@ package body Component.Sun_Avoidance.Implementation is
       -- filter and the sunline ephemeris, so any other status indicates that this
       -- component is not wired up correctly in the algorithm execution order. That
       -- should never happen, so we assert.
-      Attitude : Nav_Att_Output.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Attitude : Nav_Att_Output.T := (
+         Time_Tag => 0.0,
+         Sigma_Bn => [0.0, 0.0, 0.0],
+         Omega_Bn_B => [0.0, 0.0, 0.0],
+         R_Hat_Sb_B => [0.0, 0.0, 0.0]
+      );
       Attitude_Status : constant Data_Dependency_Status.E :=
          Self.Get_Spacecraft_Attitude (Value => Attitude, Stale_Reference => Arg.Current_Tick.Time);
       pragma Assert (Attitude_Status = Success);
-      Sun_Direction : Packed_F32x3.T;
+      Sun_Direction : Packed_F32x3.T := [0.0, 0.0, 0.0];
       Sun_Direction_Status : constant Data_Dependency_Status.E :=
          Self.Get_Sun_Direction (Value => Sun_Direction, Stale_Reference => Arg.Current_Tick.Time);
       pragma Assert (Sun_Direction_Status = Success);

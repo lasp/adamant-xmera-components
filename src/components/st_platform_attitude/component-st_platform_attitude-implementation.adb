@@ -41,11 +41,20 @@ package body Component.St_Platform_Attitude.Implementation is
       -- (ID/length mismatch) indicate an assembly/configuration defect, so we
       -- assert. The attitude solution's timestamp is the time of the measurement,
       -- which the output is stamped with.
-      Platform_Attitude_Dep : St_Platform_Attitude_Solution.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Platform_Attitude_Dep : St_Platform_Attitude_Solution.T := (
+         Time_Tag => 0,
+         Platform_Attitude => [others => 0.0]
+      );
       Platform_Attitude_Time : Sys_Time.T;
       Platform_Attitude_Status : constant Data_Product_Enums.Data_Dependency_Status.E :=
          Self.Get_Platform_Attitude (Value => Platform_Attitude_Dep, Timestamp => Platform_Attitude_Time, Stale_Reference => Arg.Time);
-      Platform_Angular_Velocity_Dep : St_Platform_Angular_Velocity.T;
+      Platform_Angular_Velocity_Dep : St_Platform_Angular_Velocity.T := (
+         Time_Tag => 0,
+         Platform_Angular_Velocity => [others => 0.0]
+      );
       Platform_Angular_Velocity_Status : constant Data_Product_Enums.Data_Dependency_Status.E :=
          Self.Get_Platform_Angular_Velocity (Value => Platform_Angular_Velocity_Dep, Stale_Reference => Arg.Time);
       pragma Assert (Platform_Attitude_Status = Success or else Platform_Attitude_Status = Stale);

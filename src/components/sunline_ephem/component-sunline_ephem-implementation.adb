@@ -43,15 +43,29 @@ package body Component.Sunline_Ephem.Implementation is
       -- All return values besides Success indicate that this component is not
       -- wired up correctly in the algorithm execution order and received errant,
       -- stale, or no data. This should never happen, so we assert.
-      Sun_State : Cartesian_State.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Sun_State : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Sun_State_Status : constant Data_Dependency_Status.E :=
          Self.Get_Sun_Ephemeris (Value => Sun_State, Stale_Reference => Arg.Time);
       pragma Assert (Sun_State_Status = Success);
-      Sc_Pos : Cartesian_State.T;
+      Sc_Pos : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Sc_Pos_Status : constant Data_Dependency_Status.E :=
          Self.Get_Spacecraft_Position (Value => Sc_Pos, Stale_Reference => Arg.Time);
       pragma Assert (Sc_Pos_Status = Success);
-      Sc_Att : Nav_Att_Output.T;
+      Sc_Att : Nav_Att_Output.T := (
+         Time_Tag => 0.0,
+         Sigma_Bn => [0.0, 0.0, 0.0],
+         Omega_Bn_B => [0.0, 0.0, 0.0],
+         R_Hat_Sb_B => [0.0, 0.0, 0.0]
+      );
       Sc_Att_Status : constant Data_Dependency_Status.E :=
          Self.Get_Spacecraft_Attitude (Value => Sc_Att, Stale_Reference => Arg.Time);
       pragma Assert (Sc_Att_Status = Success);

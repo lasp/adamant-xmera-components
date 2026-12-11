@@ -74,19 +74,34 @@ package body Component.Ephemerides_Recenter.Implementation is
       -- All return values besides Success indicate that this component is not
       -- wired up correctly in the algorithm execution order and received errant,
       -- stale, or no data. This should never happen, so we assert after each fetch.
-      Body_0_State : Cartesian_State.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Body_0_State : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Body_0_Status : constant Data_Dependency_Status.E :=
          Self.Get_Body_0_Ephemeris (Value => Body_0_State, Stale_Reference => Arg.Time);
       pragma Assert (Body_0_Status = Success);
-      Body_1_State : Cartesian_State.T;
+      Body_1_State : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Body_1_Status : constant Data_Dependency_Status.E :=
          Self.Get_Body_1_Ephemeris (Value => Body_1_State, Stale_Reference => Arg.Time);
       pragma Assert (Body_1_Status = Success);
-      Body_2_State : Cartesian_State.T;
+      Body_2_State : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Body_2_Status : constant Data_Dependency_Status.E :=
          Self.Get_Body_2_Ephemeris (Value => Body_2_State, Stale_Reference => Arg.Time);
       pragma Assert (Body_2_Status = Success);
-      Body_3_State : Cartesian_State.T;
+      Body_3_State : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Body_3_Status : constant Data_Dependency_Status.E :=
          Self.Get_Body_3_Ephemeris (Value => Body_3_State, Stale_Reference => Arg.Time);
       pragma Assert (Body_3_Status = Success);

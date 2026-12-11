@@ -40,11 +40,20 @@ package body Component.Hill_Point.Implementation is
       -- same tick, so any other status indicates that this component is not wired
       -- up correctly in the algorithm execution order. That should never happen, so
       -- we assert.
-      Spacecraft : Cartesian_State.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Spacecraft : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Spacecraft_Status : constant Data_Dependency_Status.E :=
          Self.Get_Spacecraft_State (Value => Spacecraft, Stale_Reference => Arg.Time);
       pragma Assert (Spacecraft_Status = Success);
-      Primary_Body : Cartesian_State.T;
+      Primary_Body : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Primary_Body_Status : constant Data_Dependency_Status.E :=
          Self.Get_Primary_Body_State (Value => Primary_Body, Stale_Reference => Arg.Time);
       pragma Assert (Primary_Body_Status = Success);

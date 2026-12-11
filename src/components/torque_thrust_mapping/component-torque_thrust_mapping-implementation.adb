@@ -77,7 +77,10 @@ package body Component.Torque_Thrust_Mapping.Implementation is
       -- synchronous call chain, upstream of this component. Any other status indicates
       -- a wiring or execution-order defect, so we assert; the stale check is the
       -- integration-order alarm.
-      Torque_Dep : Cmd_Torque_Body.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Torque_Dep : Cmd_Torque_Body.T := (Torque_Request_Body => [0.0, 0.0, 0.0]);
       Torque_Status : constant Data_Product_Enums.Data_Dependency_Status.E :=
          Self.Get_Requested_Torque (Value => Torque_Dep, Stale_Reference => Arg.Time);
       pragma Assert (Torque_Status = Success);

@@ -43,15 +43,27 @@ package body Component.Celestial_Two_Body_Point.Implementation is
       -- the same tick, so any other status indicates that this component is not wired
       -- up correctly in the algorithm execution order. That should never happen, so we
       -- assert.
-      Primary : Cartesian_State.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Primary : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Primary_Status : constant Data_Dependency_Status.E :=
          Self.Get_Primary_Body_State (Value => Primary, Stale_Reference => Arg.Time);
       pragma Assert (Primary_Status = Success);
-      Secondary : Cartesian_State.T;
+      Secondary : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Secondary_Status : constant Data_Dependency_Status.E :=
          Self.Get_Secondary_Body_State (Value => Secondary, Stale_Reference => Arg.Time);
       pragma Assert (Secondary_Status = Success);
-      Spacecraft : Cartesian_State.T;
+      Spacecraft : Cartesian_State.T := (
+         Position => [0.0, 0.0, 0.0],
+         Velocity => [0.0, 0.0, 0.0]
+      );
       Spacecraft_Status : constant Data_Dependency_Status.E :=
          Self.Get_Spacecraft_State (Value => Spacecraft, Stale_Reference => Arg.Time);
       pragma Assert (Spacecraft_Status = Success);

@@ -97,7 +97,14 @@ package body Component.Inertial_Filter.Implementation is
       -- below from its time tag. Not_Available and Error indicate that this component
       -- is not wired up correctly in the algorithm execution order. That should never
       -- happen, so we assert.
-      Star_Tracker : St_Att.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Star_Tracker : St_Att.T := (
+         Time_Tag => 0,
+         Sigma_Bn => [0.0, 0.0, 0.0],
+         Omega_Bn_B => [0.0, 0.0, 0.0]
+      );
       Star_Tracker_Status : constant Data_Dependency_Status.E :=
          Self.Get_Star_Tracker_Attitude (Value => Star_Tracker, Stale_Reference => Arg.Current_Tick.Time);
       pragma Assert (Star_Tracker_Status = Success or else Star_Tracker_Status = Stale);

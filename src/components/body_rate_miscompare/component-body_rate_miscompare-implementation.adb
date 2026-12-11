@@ -54,11 +54,31 @@ package body Component.Body_Rate_Miscompare.Implementation is
       -- compared as usual: a sensor that falls behind is not an error. Not_Available
       -- and Error indicate that this component is not wired up correctly in the
       -- algorithm execution order. That should never happen, so we assert.
-      Imu_Body : Mimu_Majority_Vote_Output.T;
+      --
+      -- Start at zero and False so each value is defined even when its fetch
+      -- does not write it.
+      Imu_Body : Mimu_Majority_Vote_Output.T := (
+         Gyro => (
+            Average => [0.0, 0.0, 0.0],
+            Fault_Detected => False,
+            Imu_Difference_Mag => [0.0, 0.0, 0.0],
+            Imu_Valid => [False, False, False]
+         ),
+         Accel => (
+            Average => [0.0, 0.0, 0.0],
+            Fault_Detected => False,
+            Imu_Difference_Mag => [0.0, 0.0, 0.0],
+            Imu_Valid => [False, False, False]
+         )
+      );
       Imu_Body_Status : constant Data_Dependency_Status.E :=
          Self.Get_Imu_Body (Value => Imu_Body, Stale_Reference => Arg.Time);
       pragma Assert (Imu_Body_Status = Success or else Imu_Body_Status = Stale);
-      St_Body : St_Att.T;
+      St_Body : St_Att.T := (
+         Time_Tag => 0,
+         Sigma_Bn => [0.0, 0.0, 0.0],
+         Omega_Bn_B => [0.0, 0.0, 0.0]
+      );
       St_Body_Status : constant Data_Dependency_Status.E :=
          Self.Get_Star_Tracker_Attitude (Value => St_Body, Stale_Reference => Arg.Time);
       pragma Assert (St_Body_Status = Success or else St_Body_Status = Stale);

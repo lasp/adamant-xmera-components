@@ -39,11 +39,23 @@ package body Component.Attitude_Tracking_Error.Implementation is
       -- All return values besides Success indicate that this component is not
       -- wired up correctly in the algorithm execution order and received errant,
       -- stale, or no data. This should never happen, so we assert.
-      Ref : Att_Ref.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Ref : Att_Ref.T := (
+         Sigma_Rn => [0.0, 0.0, 0.0],
+         Omega_Rn_N => [0.0, 0.0, 0.0],
+         Domega_Rn_N => [0.0, 0.0, 0.0]
+      );
       Ref_Status : constant Data_Dependency_Status.E :=
          Self.Get_Attitude_Reference (Value => Ref, Stale_Reference => Arg.Time);
       pragma Assert (Ref_Status = Success);
-      Nav : Nav_Att_Output.T;
+      Nav : Nav_Att_Output.T := (
+         Time_Tag => 0.0,
+         Sigma_Bn => [0.0, 0.0, 0.0],
+         Omega_Bn_B => [0.0, 0.0, 0.0],
+         R_Hat_Sb_B => [0.0, 0.0, 0.0]
+      );
       Nav_Status : constant Data_Dependency_Status.E :=
          Self.Get_Navigation_Attitude (Value => Nav, Stale_Reference => Arg.Time);
       pragma Assert (Nav_Status = Success);

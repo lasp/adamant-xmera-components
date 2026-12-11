@@ -97,11 +97,19 @@ package body Component.Mrp_Feedback.Implementation is
       -- by the wheel interface, so any other status indicates that this component is
       -- not wired up correctly in the algorithm execution order. That should never
       -- happen, so we assert.
-      Guidance : Att_Guid.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Guidance : Att_Guid.T := (
+         Sigma_Br => [0.0, 0.0, 0.0],
+         Omega_Br_B => [0.0, 0.0, 0.0],
+         Omega_Rn_B => [0.0, 0.0, 0.0],
+         Domega_Rn_B => [0.0, 0.0, 0.0]
+      );
       Guidance_Status : constant Data_Dependency_Status.E :=
          Self.Get_Attitude_Guidance (Value => Guidance, Stale_Reference => Arg.Time);
       pragma Assert (Guidance_Status = Success);
-      Speeds : Rwa_Speeds.T;
+      Speeds : Rwa_Speeds.T := (Rwa_1 => 0.0, Rwa_2 => 0.0, Rwa_3 => 0.0, Rwa_4 => 0.0);
       Speeds_Status : constant Data_Dependency_Status.E :=
          Self.Get_Wheel_Speeds (Value => Speeds, Stale_Reference => Arg.Time);
       pragma Assert (Speeds_Status = Success);

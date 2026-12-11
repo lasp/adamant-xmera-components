@@ -49,7 +49,10 @@ package body Component.Dv_Accumulation.Implementation is
       -- any other status indicates that this component is not wired up
       -- correctly in the algorithm execution order. That should never happen, so we
       -- assert.
-      Accel : Packed_F32x3.T;
+      --
+      -- Start at zero so the value is defined even when the fetch does not
+      -- write it.
+      Accel : Packed_F32x3.T := [0.0, 0.0, 0.0];
       Accel_Status : constant Data_Dependency_Status.E :=
          Self.Get_Accel_Average (Value => Accel, Stale_Reference => Arg.Time);
       pragma Assert (Accel_Status = Success);

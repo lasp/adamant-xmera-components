@@ -85,11 +85,14 @@ package body Component.Rw_Motor_Torque.Implementation is
       -- interface, so any other status indicates that this component is not wired up
       -- correctly in the algorithm execution order. That should never happen, so we
       -- assert.
-      Torque : Cmd_Torque_Body.T;
+      --
+      -- Start at zero so each value is defined even when its fetch does not
+      -- write it.
+      Torque : Cmd_Torque_Body.T := (Torque_Request_Body => [0.0, 0.0, 0.0]);
       Torque_Status : constant Data_Dependency_Status.E :=
          Self.Get_Control_Torque (Value => Torque, Stale_Reference => Arg.Time);
       pragma Assert (Torque_Status = Success);
-      Speeds : Rwa_Speeds.T;
+      Speeds : Rwa_Speeds.T := (Rwa_1 => 0.0, Rwa_2 => 0.0, Rwa_3 => 0.0, Rwa_4 => 0.0);
       Speeds_Status : constant Data_Dependency_Status.E :=
          Self.Get_Wheel_Speeds (Value => Speeds, Stale_Reference => Arg.Time);
       pragma Assert (Speeds_Status = Success);
