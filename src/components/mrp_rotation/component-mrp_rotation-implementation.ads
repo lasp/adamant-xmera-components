@@ -66,6 +66,9 @@ private
    -- identity. Called on GNC state change so the rotation does not carry over from
    -- the previous state.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
+   -- Apply any pending parameter update and keep the integrated rotation. Called to
+   -- change the spin without restarting the rotation.
+   overriding procedure Apply_Parameters_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T);
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T);
 
