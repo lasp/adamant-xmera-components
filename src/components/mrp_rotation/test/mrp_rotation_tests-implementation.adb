@@ -294,6 +294,42 @@ package body Mrp_Rotation_Tests.Implementation is
       end loop;
    end Test_Reset_Applies_Pending_Parameters;
 
+   -- The apply connector hands a pending spin to the algorithm and leaves the
+   -- integrated rotation alone. A zero rate therefore holds the angle the rotation
+   -- reached, and the reference rate again carries the rotation on from that angle.
+   overriding procedure Test_Apply_Keeps_Rotation (Self : in out Instance) is
+      T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
+      -- The rotation held where the third tick left it, with the base rate and
+      -- acceleration since nothing spins:
+      Expected_Held : constant Att_Ref.T := (
+         Sigma_Rn => Expected (3).Sigma_Rn,
+         Omega_Rn_N => Base_Reference.Omega_Rn_N,
+         Domega_Rn_N => Base_Reference.Domega_Rn_N
+      );
+   begin
+      -- Advance the rotation by two ticks:
+      Apply_Configuration (Self);
+      T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      for I in 1 .. 2 loop
+         Send_Tick_And_Check (Self, Expected (I));
+      end loop;
+
+      -- Stop the spin. It is pending, so the next tick still spins:
+      Apply_Configuration (Self, Spin_Rate_Rp => 0.0);
+      Send_Tick_And_Check (Self, Expected (3));
+
+      -- Applied, the rotation holds its angle:
+      T.Apply_Parameters_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      for I in 1 .. 2 loop
+         Send_Tick_And_Check (Self, Expected_Held);
+      end loop;
+
+      -- Spinning again, the rotation carries on from the held angle:
+      Apply_Configuration (Self);
+      T.Apply_Parameters_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      Send_Tick_And_Check (Self, Expected (4));
+   end Test_Apply_Keeps_Rotation;
+
    -- The spin is the signed rate about the axis, so a reversed axis with a negated
    -- rate gives the reference rotation. A spin axis or rate that is lost or garbled
    -- crossing to the algorithm would not.
