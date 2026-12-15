@@ -4,7 +4,7 @@ execution: passive
 init:
   description: Initializes the AverageMimuData algorithm.
 connectors:
-  - description: Receive engineering-unit MIMU data packet and buffer for later processing.
+  - description: Receive an engineering-unit MIMU data packet and buffer it for the next tick. The sender passes only valid measurements.
     type: Mimu_Eng_Packet.T
     kind: recv_sync
   - description: Tick that triggers the averaging algorithm over buffered samples and publishes the result.
