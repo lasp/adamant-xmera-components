@@ -23,3 +23,5 @@ tests:
     description: A 0.0 s averaging window keeps only the single newest sample.
   - name: Test_Invalid_Config_Parameter
     description: Ensure staged parameter values the algorithm would reject are refused at validation.
+  - name: Test_Reset
+    description: Ensure the reset connector clears the stored packets, so the next packet is averaged alone.

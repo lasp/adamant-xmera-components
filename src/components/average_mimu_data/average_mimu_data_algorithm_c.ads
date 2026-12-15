@@ -98,6 +98,14 @@ package Average_Mimu_Data_Algorithm_C is
           Convention   => C,
           External_Name => "AverageMimuDataAlgorithm_setConfig";
 
+   --* @brief Clear the stored packets.
+   --* The configuration is left untouched.
+   --* @param Self The algorithm instance.
+   procedure Re_Initialize
+     (Self : Average_Mimu_Data_Algorithm_Access)
+     with Import       => True,
+          Convention   => C,
+          External_Name => "AverageMimuDataAlgorithm_reInitialize";
 
    --* @brief Run the update step to compute averaged MIMU data.
    --* @param Self  The algorithm instance.

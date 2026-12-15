@@ -40,6 +40,9 @@ private
    -- Ensure staged parameter values the algorithm would reject are refused at
    -- validation.
    overriding procedure Test_Invalid_Config_Parameter (Self : in out Instance);
+   -- Ensure the reset connector clears the stored packets, so the next packet is
+   -- averaged alone.
+   overriding procedure Test_Reset (Self : in out Instance);
 
    -- Test data and state:
    type Instance is new Average_Mimu_Data_Tests.Base_Instance with record

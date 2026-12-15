@@ -448,4 +448,36 @@ package body Average_Mimu_Data_Tests.Implementation is
       T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
    end Test_Invalid_Config_Parameter;
 
+   -- Ensure the reset connector clears the stored packets, so the next packet is
+   -- averaged alone.
+   overriding procedure Test_Reset (Self : in out Instance) is
+      T : Tester_Ref renames Self.Tester;
+      -- Twice the values of Uniform_Packet, a step later:
+      Doubled_Packet : constant Mimu_Eng_Packet.T := (
+         Meas_Time => To_Ns (1, Pkt_Subsec_Step),
+         Samples => [others => Eng_Sample (2_000_000.0, 4_000_000.0, 6_000_000.0, 8_000_000.0, 10_000_000.0, 12_000_000.0)]
+      );
+   begin
+      Apply_Standard_Params (T, Gyro_Window => 1.0, Accel_Window => 1.0);
+
+      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 0));
+      T.Tick_T_Send (((0, 0), 0));
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (1).Ang_Vel_Body, [GyroA, GyroB, GyroC], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (1).Accel_Body, [AccelA, AccelB, AccelC], Epsilon => 0.0001);
+
+      -- A packet staged before the reset is dropped with the stored ones, so the
+      -- tick after the reset has nothing to average and gives zero:
+      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 2 * Pkt_Subsec_Step));
+      T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      T.Tick_T_Send (((0, 0), 0));
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (2).Ang_Vel_Body, [0.0, 0.0, 0.0], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (2).Accel_Body, [0.0, 0.0, 0.0], Epsilon => 0.0001);
+
+      -- The next packet is averaged alone, not with the packet from before the reset:
+      T.Mimu_Eng_Packet_T_Send (Doubled_Packet);
+      T.Tick_T_Send (((0, 0), 0));
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (3).Ang_Vel_Body, [2.0 * GyroA, 2.0 * GyroB, 2.0 * GyroC], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (3).Accel_Body, [2.0 * AccelA, 2.0 * AccelB, 2.0 * AccelC], Epsilon => 0.0001);
+   end Test_Reset;
+
 end Average_Mimu_Data_Tests.Implementation;

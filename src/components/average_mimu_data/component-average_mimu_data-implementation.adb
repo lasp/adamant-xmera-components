@@ -52,6 +52,16 @@ package body Component.Average_Mimu_Data.Implementation is
       end if;
    end Mimu_Eng_Packet_T_Recv_Sync;
 
+   -- Invalidate the staged packets. Sample data behind an invalid flag is
+   -- skipped by the algorithm, so it is not re-zeroed.
+   procedure Clear_Staged_Packets (Self : in out Instance) is
+   begin
+      for Packet of Self.Input.Packets loop
+         Packet.Is_Valid := Interfaces.C.C_bool (False);
+      end loop;
+      Self.Packet_Count := 0;
+   end Clear_Staged_Packets;
+
    -- Tick that runs the averaging algorithm over the staged packets and
    -- publishes the result. Publishes Imu_Body_Data on every tick so
    -- downstream consumers see Success each cycle; with nothing staged every
@@ -69,19 +79,23 @@ package body Component.Average_Mimu_Data.Implementation is
          ));
       end;
 
-      -- Invalidate the staged packets for the next cycle. Sample data behind
-      -- an invalid flag is skipped by the algorithm, so it is not re-zeroed.
-      for Packet of Self.Input.Packets loop
-         Packet.Is_Valid := Interfaces.C.C_bool (False);
-      end loop;
-      Self.Packet_Count := 0;
+      -- Invalidate the staged packets for the next cycle:
+      Clear_Staged_Packets (Self);
    end Tick_T_Recv_Sync;
 
-   -- Apply any pending parameter update. Called on GNC state change.
+   -- Apply any pending parameter update, then clear the stored packets, so the
+   -- average starts over from the next packet. The assembly fires this on a state
+   -- change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin
+      -- Apply any pending parameter update first, so the reset starts from the
+      -- configuration the component runs with next:
       Self.Update_Parameters;
+      -- Clears the stored packets only. The configuration is untouched.
+      Re_Initialize (Self.Alg);
+      -- Drop the packets staged since the last tick too:
+      Clear_Staged_Packets (Self);
    end Reset_Tick_T_Recv_Sync;
 
    -- The parameter update connector.
