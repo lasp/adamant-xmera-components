@@ -1,5 +1,5 @@
 ---
-description: Record for the DPU Interface MIMU telemetry packet data sample structure.
+description: Raw-count MIMU data sample, as a MIMU telemetry packet carries it before conversion to engineering units. This component does not use it. It receives engineering-unit samples in Mimu_Eng_Packet. The type is defined here for a sender that converts raw packets.
 fields:
   - name: Merged_Gyro_Rates
     description: The 'Merged Gyro Rates' field contains angular rate measurements about each of the three principle axes of the CHU as detected by the MIMU. The four IMU sensors are here calibrated and merged.

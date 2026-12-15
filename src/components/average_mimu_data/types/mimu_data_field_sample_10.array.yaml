@@ -1,3 +1,4 @@
 ---
+description: The ten raw-count samples of one MIMU telemetry packet. This component does not use it. The type is defined here for a sender that converts raw packets.
 type: Mimu_Data_Field_Sample.T
 length: 10

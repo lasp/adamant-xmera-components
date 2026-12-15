@@ -6,13 +6,15 @@
 with Mimu_Eng_Packet;
 with Tick;
 with Parameter_Update;
-with Mimu_Input_Packet_X4;
 with Interfaces.C;
 with Mimu_Input_Packets.C;
 with Average_Mimu_Data_Algorithm_C; use Average_Mimu_Data_Algorithm_C;
 
 -- Averages MIMU accelerometer and gyro data within a configurable time window and
--- transforms to the spacecraft body frame.
+-- transforms to the spacecraft body frame. The packet, tick and reset connectors
+-- share the staged packets and the algorithm without a lock, so the caller must not
+-- run any two of them at the same time, for example by calling all three from one
+-- task.
 package Component.Average_Mimu_Data.Implementation is
 
    -- The component class instance record:
@@ -26,10 +28,6 @@ package Component.Average_Mimu_Data.Implementation is
    not overriding procedure Destroy (Self : in out Instance);
 
 private
-
-   -- Maximum number of packets to buffer between ticks (the FFI packet ring
-   -- size, validated against the C constant at elaboration in the binding):
-   Max_Buffered_Packets : constant Natural := Mimu_Input_Packet_X4.Length;
 
    -- The component class instance record:
    type Instance is new Average_Mimu_Data.Base_Instance with record
@@ -47,7 +45,7 @@ private
             )]
          )]
       );
-      -- Number of packets currently staged (0 .. Max_Buffered_Packets):
+      -- Number of packets currently staged (0 .. Input.Packets'Length):
       Packet_Count : Natural := 0;
    end record;
 

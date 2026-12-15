@@ -2,7 +2,6 @@
 -- Average_Mimu_Data Component Implementation Body
 --------------------------------------------------------------------------------
 
-with Mimu_Input_Packet.C;
 with Mimu_Sample_X10.C;
 with Averaged_Imu_Data.C;
 with Packed_F32x3.C;
@@ -35,24 +34,33 @@ package body Component.Average_Mimu_Data.Implementation is
    -- the algorithm input for the next tick.
    overriding procedure Mimu_Eng_Packet_T_Recv_Sync (Self : in out Instance; Arg : in Mimu_Eng_Packet.T) is
    begin
-      if Self.Packet_Count >= Max_Buffered_Packets then
+      if Self.Packet_Count > Self.Input.Packets'Last then
          -- Buffer full, drop the incoming packet.
          Self.Event_T_Send_If_Connected (Self.Events.Packet_Buffer_Overflow (Self.Sys_Time_T_Get));
       else
          -- Stage the packet into the next free packet slot of the algorithm
          -- input. The algorithm derives per-sample times from the packet's
          -- first-sample time plus the device sample period, so the packet
-         -- carries only that one timestamp:
-         declare
-            Pkt : Mimu_Input_Packet.C.U_C renames Self.Input.Packets (Self.Packet_Count);
-         begin
-            Pkt.Is_Valid := Interfaces.C.C_bool (True);
-            Pkt.Meas_Time := Arg.Meas_Time;
-            Pkt.Samples := Mimu_Sample_X10.C.Unpack (Arg.Samples);
-         end;
-         Self.Packet_Count := Self.Packet_Count + 1;
+         -- carries only that one timestamp. The sender passes only valid
+         -- measurements, so every staged packet is marked valid:
+         Self.Input.Packets (Self.Packet_Count) := (
+            Is_Valid  => Interfaces.C.C_bool (True),
+            Meas_Time => Arg.Meas_Time,
+            Samples   => Mimu_Sample_X10.C.Unpack (Arg.Samples)
+         );
+         Self.Packet_Count := @ + 1;
       end if;
    end Mimu_Eng_Packet_T_Recv_Sync;
+
+   -- Invalidate the staged packets. Sample data behind an invalid flag is
+   -- skipped by the algorithm, so it is not re-zeroed.
+   procedure Clear_Staged_Packets (Self : in out Instance) is
+   begin
+      for Packet of Self.Input.Packets loop
+         Packet.Is_Valid := Interfaces.C.C_bool (False);
+      end loop;
+      Self.Packet_Count := 0;
+   end Clear_Staged_Packets;
 
    -- Tick that runs the averaging algorithm over the staged packets and
    -- publishes the result. Publishes Imu_Body_Data on every tick so
@@ -71,19 +79,23 @@ package body Component.Average_Mimu_Data.Implementation is
          ));
       end;
 
-      -- Invalidate the staged packets for the next cycle. Sample data behind
-      -- an invalid flag is skipped by the algorithm, so it is not re-zeroed.
-      for Pdx in 0 .. Self.Packet_Count - 1 loop
-         Self.Input.Packets (Pdx).Is_Valid := Interfaces.C.C_bool (False);
-      end loop;
-      Self.Packet_Count := 0;
+      -- Invalidate the staged packets for the next cycle:
+      Clear_Staged_Packets (Self);
    end Tick_T_Recv_Sync;
 
-   -- Apply any pending parameter update. Called on GNC state change.
+   -- Apply any pending parameter update, then clear the stored packets, so the
+   -- average starts over from the next packet. The assembly fires this on a state
+   -- change.
    overriding procedure Reset_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
       Ignore : Tick.T renames Arg;
    begin
+      -- Apply any pending parameter update first, so the reset starts from the
+      -- configuration the component runs with next:
       Self.Update_Parameters;
+      -- Clears the stored packets only. The configuration is untouched.
+      Re_Initialize (Self.Alg);
+      -- Drop the packets staged since the last tick too:
+      Clear_Staged_Packets (Self);
    end Reset_Tick_T_Recv_Sync;
 
    -- The parameter update connector.

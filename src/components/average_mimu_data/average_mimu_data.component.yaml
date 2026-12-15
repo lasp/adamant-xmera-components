@@ -1,16 +1,16 @@
 ---
-description: Averages MIMU accelerometer and gyro data within a configurable time window and transforms to the spacecraft body frame.
+description: Averages MIMU accelerometer and gyro data within a configurable time window and transforms to the spacecraft body frame. The packet, tick and reset connectors share the staged packets and the algorithm without a lock, so the caller must not run any two of them at the same time, for example by calling all three from one task.
 execution: passive
 init:
   description: Initializes the AverageMimuData algorithm.
 connectors:
-  - description: Receive engineering-unit MIMU data packet and buffer for later processing.
+  - description: Receive an engineering-unit MIMU data packet and buffer it for the next tick. The sender passes only valid measurements.
     type: Mimu_Eng_Packet.T
     kind: recv_sync
   - description: Tick that triggers the averaging algorithm over buffered samples and publishes the result.
     type: Tick.T
     kind: recv_sync
-  - description: Apply any pending parameter update. Called on GNC state change.
+  - description: Apply any pending parameter update, then clear the stored packets, so the average starts over from the next packet. The assembly fires this on a state change.
     name: Reset_Tick_T_Recv_Sync
     type: Tick.T
     kind: recv_sync
