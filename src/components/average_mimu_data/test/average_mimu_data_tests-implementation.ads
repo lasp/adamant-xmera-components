@@ -40,6 +40,16 @@ private
    -- Ensure staged parameter values the algorithm would reject are refused at
    -- validation.
    overriding procedure Test_Invalid_Config_Parameter (Self : in out Instance);
+   -- The average covers the packets of earlier ticks, each packet is averaged once,
+   -- and the buffer takes new packets after a tick.
+   overriding procedure Test_Rolling_Average_Across_Ticks (Self : in out Instance);
+   -- With two-second windows, a full packet ring overwrites its oldest packets.
+   overriding procedure Test_Ring_Eviction (Self : in out Instance);
+   -- After a gap in packet times, older packets within the window stay in the average.
+   overriding procedure Test_Packet_Time_Gap (Self : in out Instance);
+   -- The three-axis mounting attitude of the algorithm's reference test transforms
+   -- the average into the body frame.
+   overriding procedure Test_Reference_Mounting (Self : in out Instance);
    -- Ensure the reset connector clears the stored packets, so the next packet is
    -- averaged alone.
    overriding procedure Test_Reset (Self : in out Instance);

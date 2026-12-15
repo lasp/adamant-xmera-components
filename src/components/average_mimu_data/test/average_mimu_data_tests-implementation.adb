@@ -64,6 +64,13 @@ package body Average_Mimu_Data_Tests.Implementation is
          Samples => [others => Eng_Sample (1_000_000.0, 2_000_000.0, 3_000_000.0, 4_000_000.0, 5_000_000.0, 6_000_000.0)]
       ));
 
+   -- A uniform packet at the given time whose values are Scale times those of
+   -- Uniform_Packet.
+   function Scaled_Packet (Meas_Time : Interfaces.Unsigned_64; Scale : Short_Float) return Mimu_Eng_Packet.T is
+      ((Meas_Time => Meas_Time,
+        Samples => [others => Eng_Sample (Scale * 1_000_000.0, Scale * 2_000_000.0, Scale * 3_000_000.0,
+                                          Scale * 4_000_000.0, Scale * 5_000_000.0, Scale * 6_000_000.0)]));
+
    -- Non-uniform packet with negative values: first 5 samples negative, last 5
    -- positive, designed so the 10-sample average is exactly [GyroA,GyroB,GyroC]/[AccelA,AccelB,AccelC].
    Mixed_Packet : constant Mimu_Eng_Packet.T := (
@@ -447,6 +454,100 @@ package body Average_Mimu_Data_Tests.Implementation is
       Parameter_Update_Status_Assert.Eq (T.Update_Parameters, Success);
       T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
    end Test_Invalid_Config_Parameter;
+
+   -- The average covers the packets of earlier ticks, each packet is averaged once,
+   -- and the buffer takes new packets after a tick.
+   overriding procedure Test_Rolling_Average_Across_Ticks (Self : in out Instance) is
+      T : Tester_Ref renames Self.Tester;
+   begin
+      Apply_Standard_Params (T, Gyro_Window => 1.0, Accel_Window => 1.0);
+
+      -- Tick 1: one 1x packet.
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_000_000_000, 1.0));
+      T.Tick_T_Send (((0, 0), 0));
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (1).Ang_Vel_Body, [GyroA, GyroB, GyroC], Epsilon => 0.0001);
+
+      -- Tick 2: one 3x packet 100 ms later. The mean of the 20 samples is 2x. A first
+      -- packet that was averaged again would give 5/3 x.
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_100_000_000, 3.0));
+      T.Tick_T_Send (((0, 0), 1));
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (2).Ang_Vel_Body, [2.0 * GyroA, 2.0 * GyroB, 2.0 * GyroC], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (2).Accel_Body, [2.0 * AccelA, 2.0 * AccelB, 2.0 * AccelC], Epsilon => 0.0001);
+
+      -- Tick 3: nothing staged, so the same average is published again.
+      T.Tick_T_Send (((0, 0), 2));
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (3).Ang_Vel_Body, [2.0 * GyroA, 2.0 * GyroB, 2.0 * GyroC], Epsilon => 0.0001);
+
+      -- The buffer takes four more packets with no overflow.
+      for Idx in 1 .. 4 loop
+         T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_100_000_000 + Interfaces.Unsigned_64 (Idx) * 100_000_000, 1.0));
+      end loop;
+      Natural_Assert.Eq (T.Packet_Buffer_Overflow_History.Get_Count, 0);
+   end Test_Rolling_Average_Across_Ticks;
+
+   -- With two-second windows, a full packet ring overwrites its oldest packets. Five
+   -- ticks of four 1x packets 100 ms apart fill the 20-packet ring. A sixth tick of
+   -- four 6x packets overwrites the oldest four, so the ring keeps 16 packets of 1x
+   -- and 4 of 6x, all within the window, and the mean is (16 + 24) / 20 = 2x.
+   overriding procedure Test_Ring_Eviction (Self : in out Instance) is
+      T : Tester_Ref renames Self.Tester;
+      Time_Ns : Interfaces.Unsigned_64 := 1_000_000_000;
+   begin
+      Apply_Standard_Params (T, Gyro_Window => 2.0, Accel_Window => 2.0);
+      for Tick_Idx in 1 .. 6 loop
+         for Pkt_Idx in 1 .. 4 loop
+            T.Mimu_Eng_Packet_T_Send (Scaled_Packet (Time_Ns, (if Tick_Idx = 6 then 6.0 else 1.0)));
+            Time_Ns := @ + 100_000_000;
+         end loop;
+         T.Tick_T_Send (((0, 0), Interfaces.Unsigned_32 (Tick_Idx)));
+      end loop;
+      Natural_Assert.Eq (T.Packet_Buffer_Overflow_History.Get_Count, 0);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (5).Ang_Vel_Body, [GyroA, GyroB, GyroC], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (6).Ang_Vel_Body, [2.0 * GyroA, 2.0 * GyroB, 2.0 * GyroC], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (6).Accel_Body, [2.0 * AccelA, 2.0 * AccelB, 2.0 * AccelC], Epsilon => 0.0001);
+   end Test_Ring_Eviction;
+
+   -- After a gap in packet times, older packets within the window stay in the average.
+   -- With two-second windows, 1x packets at 1.0, 1.1, 1.2 and 1.3 s are followed by a
+   -- 6x packet at 2.0 s. The newest sample is at 2.09 s, so all 50 samples are kept and
+   -- the mean is (4 + 6) / 5 = 2x.
+   overriding procedure Test_Packet_Time_Gap (Self : in out Instance) is
+      T : Tester_Ref renames Self.Tester;
+   begin
+      Apply_Standard_Params (T, Gyro_Window => 2.0, Accel_Window => 2.0);
+      for Idx in 0 .. 3 loop
+         T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_000_000_000 + Interfaces.Unsigned_64 (Idx) * 100_000_000, 1.0));
+         T.Tick_T_Send (((0, 0), Interfaces.Unsigned_32 (Idx)));
+      end loop;
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (2_000_000_000, 6.0));
+      T.Tick_T_Send (((0, 0), 4));
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (5).Ang_Vel_Body, [2.0 * GyroA, 2.0 * GyroB, 2.0 * GyroC], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (5).Accel_Body, [2.0 * AccelA, 2.0 * AccelB, 2.0 * AccelC], Epsilon => 0.0001);
+   end Test_Packet_Time_Gap;
+
+   -- The three-axis mounting attitude of the algorithm's reference test transforms
+   -- the average into the body frame. The reference test builds the CHU to body DCM
+   -- from the Euler 3-2-1 angles [0.01, -0.04, 0.06] rad. Its transpose gives Sigma_Cb.
+   -- Every element is nonzero, so a binding that moved one would fail.
+   overriding procedure Test_Reference_Mounting (Self : in out Instance) is
+      T : Tester_Ref renames Self.Tester;
+      Params : Average_Mimu_Data_Parameters.Instance;
+   begin
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (
+         Params.Gyro_Time_Delta ((Value => 1.0))), Success);
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (
+         Params.Accel_Time_Delta ((Value => 1.0))), Success);
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Params.Sigma_Cb ([-0.01504954, 0.00992304, -0.00279923])), Success);
+      Parameter_Update_Status_Assert.Eq (T.Update_Parameters, Success);
+      T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
+
+      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 0));
+      T.Tick_T_Send (((0, 0), 0));
+
+      -- [BC] * [GyroA, GyroB, GyroC] and [BC] * [AccelA, AccelB, AccelC]:
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (1).Ang_Vel_Body, [0.03703139, 0.07033781, 0.09207184], Epsilon => 0.0001);
+      Packed_F32x3_Assert.Eq (T.Imu_Body_Data_History.Get (1).Accel_Body, [0.31936883, 0.39492628, 0.41167056], Epsilon => 0.0001);
+   end Test_Reference_Mounting;
 
    -- Ensure the reset connector clears the stored packets, so the next packet is
    -- averaged alone.

@@ -23,5 +23,13 @@ tests:
     description: A 0.0 s averaging window keeps only the single newest sample.
   - name: Test_Invalid_Config_Parameter
     description: Ensure staged parameter values the algorithm would reject are refused at validation.
+  - name: Test_Rolling_Average_Across_Ticks
+    description: The average covers the packets of earlier ticks, each packet is averaged once, and the buffer takes new packets after a tick.
+  - name: Test_Ring_Eviction
+    description: With two-second windows, a full packet ring overwrites its oldest packets.
+  - name: Test_Packet_Time_Gap
+    description: After a gap in packet times, older packets within the window stay in the average.
+  - name: Test_Reference_Mounting
+    description: The three-axis mounting attitude of the algorithm's reference test transforms the average into the body frame.
   - name: Test_Reset
     description: Ensure the reset connector clears the stored packets, so the next packet is averaged alone.
