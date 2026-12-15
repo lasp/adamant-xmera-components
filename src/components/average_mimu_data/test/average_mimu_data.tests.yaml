@@ -16,7 +16,7 @@ tests:
   - name: Test_Buffer_Overflow
     description: A packet beyond the buffer capacity triggers the overflow event and is dropped.
   - name: Test_Invalid_Parameter
-    description: Test that an invalid parameter throws the appropriate event and out-of-range windows are rejected.
+    description: A parameter with an invalid length or ID is refused at staging and no event is sent.
   - name: Test_Asymmetric_Windows
     description: Independent gyro and accel averaging windows select different sample sets from one packet.
   - name: Test_Zero_Window

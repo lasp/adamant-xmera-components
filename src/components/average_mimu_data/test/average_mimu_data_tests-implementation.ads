@@ -29,8 +29,8 @@ private
    overriding procedure Test_Multi_Packet (Self : in out Instance);
    -- A packet beyond the buffer capacity triggers the overflow event and is dropped.
    overriding procedure Test_Buffer_Overflow (Self : in out Instance);
-   -- Test that an invalid parameter throws the appropriate event and out-of-range
-   -- windows are rejected.
+   -- A parameter with an invalid length or ID is refused at staging and no event is
+   -- sent.
    overriding procedure Test_Invalid_Parameter (Self : in out Instance);
    -- Independent gyro and accel averaging windows select different sample sets from
    -- one packet.

@@ -39,8 +39,7 @@ package body Average_Mimu_Data_Tests.Implementation is
    AccelC : constant Short_Float := 6_000_000.0 * Accel_Scale;
 
    -- Roughly 100 ms expressed in Sys_Time subseconds (1/65536 s). Used to space
-   -- consecutive packets so each packet's first-sample time is strictly
-   -- increasing, which the (stateful) algorithm requires to ingest them.
+   -- consecutive packets the way the device sends them.
    Pkt_Subsec_Step : constant Interfaces.Unsigned_16 := 6_554;
 
    -------------------------------------------------------------------------
@@ -205,8 +204,8 @@ package body Average_Mimu_Data_Tests.Implementation is
       end;
    end Test_Rotated_Mounting;
 
-   -- Non-uniform data with negative values, zero mounting MRP. Tests signed
-   -- Integer_32-to-float conversion and averaging across mixed signs.
+   -- Non-uniform data with negative values, zero mounting MRP. Tests averaging
+   -- across mixed signs.
    overriding procedure Test_Mixed_Signs (Self : in out Instance) is
       T : Tester_Ref renames Self.Tester;
    begin
@@ -264,16 +263,15 @@ package body Average_Mimu_Data_Tests.Implementation is
       end;
    end Test_Empty_Buffer;
 
-   -- Two packets buffered before one tick. Both carry identical uniform data
-   -- but strictly-increasing timestamps, so both are ingested and the 20
-   -- samples average to the same uniform result.
+   -- Two packets buffered before one tick, at timestamps 100 ms apart. The 1x and
+   -- 3x packets average to 2x only when both reach the algorithm.
    overriding procedure Test_Multi_Packet (Self : in out Instance) is
       T : Tester_Ref renames Self.Tester;
    begin
       Apply_Standard_Params (T, Gyro_Window => 1.0, Accel_Window => 1.0);
 
-      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 0));
-      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, Pkt_Subsec_Step));
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_000_000_000, 1.0));
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_100_000_000, 3.0));
       T.Tick_T_Send (((0, 0), 0));
 
       Natural_Assert.Eq (T.Imu_Body_Data_History.Get_Count, 1);
@@ -281,13 +279,14 @@ package body Average_Mimu_Data_Tests.Implementation is
       declare
          Output : constant Averaged_Imu_Data.T := T.Imu_Body_Data_History.Get (1);
       begin
-         Packed_F32x3_Assert.Eq (Output.Ang_Vel_Body, [GyroA, GyroB, GyroC], Epsilon => 0.0001);
-         Packed_F32x3_Assert.Eq (Output.Accel_Body, [AccelA, AccelB, AccelC], Epsilon => 0.0001);
+         Packed_F32x3_Assert.Eq (Output.Ang_Vel_Body, [2.0 * GyroA, 2.0 * GyroB, 2.0 * GyroC], Epsilon => 0.0001);
+         Packed_F32x3_Assert.Eq (Output.Accel_Body, [2.0 * AccelA, 2.0 * AccelB, 2.0 * AccelC], Epsilon => 0.0001);
       end;
    end Test_Multi_Packet;
 
    -- Send 5 packets (buffer holds 4); the 5th triggers the overflow event and
-   -- is dropped. The tick still processes the 4 buffered packets.
+   -- is dropped. The tick still processes the 4 buffered packets. Their scales
+   -- 1, 2, 3 and 6 average to 3x, and the dropped 100x packet would show if kept.
    overriding procedure Test_Buffer_Overflow (Self : in out Instance) is
       T : Tester_Ref renames Self.Tester;
    begin
@@ -295,16 +294,16 @@ package body Average_Mimu_Data_Tests.Implementation is
 
       Natural_Assert.Eq (T.Packet_Buffer_Overflow_History.Get_Count, 0);
 
-      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 0 * Pkt_Subsec_Step));
-      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 1 * Pkt_Subsec_Step));
-      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 2 * Pkt_Subsec_Step));
-      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 3 * Pkt_Subsec_Step));
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_000_000_000, 1.0));
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_100_000_000, 2.0));
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_200_000_000, 3.0));
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_300_000_000, 6.0));
 
       -- Buffer is now full (4/4), no overflow yet:
       Natural_Assert.Eq (T.Packet_Buffer_Overflow_History.Get_Count, 0);
 
       -- 5th packet should trigger the overflow event:
-      T.Mimu_Eng_Packet_T_Send (Uniform_Packet (1, 4 * Pkt_Subsec_Step));
+      T.Mimu_Eng_Packet_T_Send (Scaled_Packet (1_400_000_000, 100.0));
       Natural_Assert.Eq (T.Packet_Buffer_Overflow_History.Get_Count, 1);
 
       -- Tick still processes the 4 buffered packets:
@@ -314,8 +313,8 @@ package body Average_Mimu_Data_Tests.Implementation is
       declare
          Output : constant Averaged_Imu_Data.T := T.Imu_Body_Data_History.Get (1);
       begin
-         Packed_F32x3_Assert.Eq (Output.Ang_Vel_Body, [GyroA, GyroB, GyroC], Epsilon => 0.0001);
-         Packed_F32x3_Assert.Eq (Output.Accel_Body, [AccelA, AccelB, AccelC], Epsilon => 0.0001);
+         Packed_F32x3_Assert.Eq (Output.Ang_Vel_Body, [3.0 * GyroA, 3.0 * GyroB, 3.0 * GyroC], Epsilon => 0.0001);
+         Packed_F32x3_Assert.Eq (Output.Accel_Body, [3.0 * AccelA, 3.0 * AccelB, 3.0 * AccelC], Epsilon => 0.0001);
       end;
    end Test_Buffer_Overflow;
 
@@ -391,8 +390,8 @@ package body Average_Mimu_Data_Tests.Implementation is
       end;
    end Test_Zero_Window;
 
-   -- The averaging windows must lie in [0, 2] seconds and the mounting attitude must be
-   -- finite. A zero window is valid -- see Test_Zero_Window --
+   -- The averaging windows must be finite and lie in [0, 2] seconds, and the mounting
+   -- attitude must be finite. A zero window is valid -- see Test_Zero_Window --
    -- so the rejections below use negative and over-range values instead.
    overriding procedure Test_Invalid_Config_Parameter (Self : in out Instance) is
       T : Tester_Ref renames Self.Tester;
@@ -430,6 +429,31 @@ package body Average_Mimu_Data_Tests.Implementation is
       Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (
          Params.Accel_Time_Delta ((Value => -0.1))), Success);
       Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Validation_Error);
+
+      -- An accel window beyond the two-second ceiling is rejected:
+      Stage_Valid_Set;
+      Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (
+         Params.Accel_Time_Delta ((Value => 3.0))), Success);
+      Parameter_Update_Status_Assert.Eq (T.Validate_Parameters, Validation_Error);
+
+      -- Non-finite windows are rejected at staging. A window is a single float, not an
+      -- element of a packed float array, so Non_Finite_Staging does not apply:
+      Stage_Valid_Set;
+      declare
+         Par : Parameter.T := Params.Gyro_Time_Delta ((Value => 0.1));
+      begin
+         -- Quiet NaN:
+         Par.Buffer (Par.Buffer'First .. Par.Buffer'First + 3) := [16#7F#, 16#C0#, 16#00#, 16#00#];
+         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Par), Validation_Error);
+      end;
+      Stage_Valid_Set;
+      declare
+         Par : Parameter.T := Params.Accel_Time_Delta ((Value => 0.1));
+      begin
+         -- Positive infinity:
+         Par.Buffer (Par.Buffer'First .. Par.Buffer'First + 3) := [16#7F#, 16#80#, 16#00#, 16#00#];
+         Parameter_Update_Status_Assert.Eq (T.Stage_Parameter (Par), Validation_Error);
+      end;
 
       -- A non-finite mounting attitude is rejected at staging. The value is injected as raw
       -- bytes because the compiler will not let a non-finite Short_Float be written as a
