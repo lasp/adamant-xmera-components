@@ -11,7 +11,10 @@ with Mimu_Input_Packets.C;
 with Average_Mimu_Data_Algorithm_C; use Average_Mimu_Data_Algorithm_C;
 
 -- Averages MIMU accelerometer and gyro data within a configurable time window and
--- transforms to the spacecraft body frame.
+-- transforms to the spacecraft body frame. The packet, tick and reset connectors
+-- share the staged packets and the algorithm without a lock, so the caller must not
+-- run any two of them at the same time, for example by calling all three from one
+-- task.
 package Component.Average_Mimu_Data.Implementation is
 
    -- The component class instance record:

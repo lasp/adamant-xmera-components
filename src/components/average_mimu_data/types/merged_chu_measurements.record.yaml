@@ -1,5 +1,5 @@
 ---
-description: Record for the DPU Interface MIMU telemetry packet data sample merged CHU measurement structure. The four IMU sensors are here calibrated and merged.
+description: Raw-count merged CHU measurement of one MIMU data sample, used by Mimu_Data_Field_Sample. The four IMU sensors are here calibrated and merged.
 fields:
   - name: X_Measurement
     type: Interfaces.Integer_32

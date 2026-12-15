@@ -1,5 +1,5 @@
 ---
-description: Averages MIMU accelerometer and gyro data within a configurable time window and transforms to the spacecraft body frame.
+description: Averages MIMU accelerometer and gyro data within a configurable time window and transforms to the spacecraft body frame. The packet, tick and reset connectors share the staged packets and the algorithm without a lock, so the caller must not run any two of them at the same time, for example by calling all three from one task.
 execution: passive
 init:
   description: Initializes the AverageMimuData algorithm.
