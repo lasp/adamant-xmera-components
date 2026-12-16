@@ -294,6 +294,87 @@ package body Mrp_Rotation_Tests.Implementation is
       end loop;
    end Test_Reset_Applies_Pending_Parameters;
 
+   -- The apply connector hands a pending spin to the algorithm and leaves the
+   -- integrated rotation alone. A zero rate therefore holds the angle the rotation
+   -- reached, and the reference rate again carries the rotation on from that angle.
+   overriding procedure Test_Apply_Keeps_Rotation (Self : in out Instance) is
+      T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
+      -- The rotation held where the third tick left it, with the base rate and
+      -- acceleration since nothing spins:
+      Expected_Held : constant Att_Ref.T := (
+         Sigma_Rn => Expected (3).Sigma_Rn,
+         Omega_Rn_N => Base_Reference.Omega_Rn_N,
+         Domega_Rn_N => Base_Reference.Domega_Rn_N
+      );
+   begin
+      -- Advance the rotation by two ticks:
+      Apply_Configuration (Self);
+      T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      for I in 1 .. 2 loop
+         Send_Tick_And_Check (Self, Expected (I));
+      end loop;
+
+      -- Stop the spin. It is pending, so the next tick still spins:
+      Apply_Configuration (Self, Spin_Rate_Rp => 0.0);
+      Send_Tick_And_Check (Self, Expected (3));
+
+      -- Applied, the rotation holds its angle:
+      T.Apply_Parameters_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      for I in 1 .. 2 loop
+         Send_Tick_And_Check (Self, Expected_Held);
+      end loop;
+
+      -- Spinning again, the rotation carries on from the held angle:
+      Apply_Configuration (Self);
+      T.Apply_Parameters_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      Send_Tick_And_Check (Self, Expected (4));
+   end Test_Apply_Keeps_Rotation;
+
+   -- A spin axis is in Rp components whenever it is applied. The rotation first
+   -- turns about the first Rp axis, far enough that the second axis of R has left
+   -- the second axis of Rp, and then about the second Rp axis. A spin about the
+   -- turned axis instead would give an attitude several hundredths away.
+   overriding procedure Test_Apply_Changes_Spin_Axis (Self : in out Instance) is
+      T : Component.Mrp_Rotation.Implementation.Tester.Instance_Access renames Self.Tester;
+      -- Half a radian per second, so each tick turns the reference a quarter radian:
+      Fast_Rate : constant Short_Float := 0.5;
+      Second_Axis : constant Packed_F32x3.T := [0.0, 1.0, 0.0];
+      -- Expected reference frames, computed independently with the forward Euler
+      -- MRP integration and frame composition of the reference model. Two ticks
+      -- about the first Rp axis:
+      Expected_First_Axis : constant array (1 .. 2) of Att_Ref.T := [
+         (Sigma_Rn => [-0.0546396659, -0.9682997450, -0.1638459678],
+          Omega_Rn_N => [-0.3966408961, 0.0519166668, 0.0255436888],
+          Domega_Rn_N => [0.0, -0.0025543689, 0.0051916667]),
+         (Sigma_Rn => [-0.0518533069, -0.9746620741, -0.0421990802],
+          Omega_Rn_N => [-0.3966408961, 0.0519166668, 0.0255436888],
+          Domega_Rn_N => [0.0, -0.0025543689, 0.0051916667])
+      ];
+      -- Then two ticks about the second Rp axis:
+      Expected_Second_Axis : constant array (1 .. 2) of Att_Ref.T := [
+         (Sigma_Rn => [0.0101397499, -0.8765903219, -0.0434325014],
+          Omega_Rn_N => [0.1572829653, 0.4144337085, 0.2737943812],
+          Domega_Rn_N => [0.0, -0.0273794381, 0.0414433708]),
+         (Sigma_Rn => [0.0613269972, -0.7845986849, -0.0438994541],
+          Omega_Rn_N => [0.1571648515, 0.4144337237, 0.2738190432],
+          Domega_Rn_N => [0.0, -0.0273819043, 0.0414433724])
+      ];
+   begin
+      -- Turn about the first Rp axis:
+      Apply_Configuration (Self, Spin_Rate_Rp => Fast_Rate);
+      T.Reset_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      for Reference of Expected_First_Axis loop
+         Send_Tick_And_Check (Self, Reference);
+      end loop;
+
+      -- Apply the second axis and keep the rotation:
+      Apply_Configuration (Self, Spin_Axis_Rp => Second_Axis, Spin_Rate_Rp => Fast_Rate);
+      T.Apply_Parameters_Tick_T_Send ((Time => T.System_Time, Count => 0));
+      for Reference of Expected_Second_Axis loop
+         Send_Tick_And_Check (Self, Reference);
+      end loop;
+   end Test_Apply_Changes_Spin_Axis;
+
    -- The spin is the signed rate about the axis, so a reversed axis with a negated
    -- rate gives the reference rotation. A spin axis or rate that is lost or garbled
    -- crossing to the algorithm would not.

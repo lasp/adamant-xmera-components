@@ -85,6 +85,14 @@ package body Component.Mrp_Rotation.Implementation is
       Re_Initialize (Self.Alg);
    end Reset_Tick_T_Recv_Sync;
 
+   -- Apply any pending parameter update and keep the integrated rotation. Called to
+   -- change the spin without restarting the rotation.
+   overriding procedure Apply_Parameters_Tick_T_Recv_Sync (Self : in out Instance; Arg : in Tick.T) is
+      Ignore : Tick.T renames Arg;
+   begin
+      Self.Update_Parameters;
+   end Apply_Parameters_Tick_T_Recv_Sync;
+
    -- The parameter update connector.
    overriding procedure Parameter_Update_T_Modify (Self : in out Instance; Arg : in out Parameter_Update.T) is
    begin
